@@ -1,0 +1,182 @@
+"""Impact engine: turns sensitivities + outlooks + financial base into per-factor and aggregate impact.
+
+All numeric impacts are expressed as % of the company's quarterly base (last full FY revenue or EBITDA / 4).
+Financial amounts are in INR crore.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from common import QUALITATIVE_SCORE, parse_date, quarter_bounds
+
+OUTLOOK_PRECEDENCE = ["company_override", "company", "shared_override", "shared"]
+
+
+@dataclass
+class FinancialBase:
+    fy_revenue: float | None
+    fy_ebitda: float | None
+    source_id: str | None
+
+    @property
+    def q_revenue(self):
+        return self.fy_revenue / 4 if self.fy_revenue else None
+
+    @property
+    def q_ebitda(self):
+        return self.fy_ebitda / 4 if self.fy_ebitda and self.fy_ebitda > 0 else None
+
+
+@dataclass
+class Contribution:
+    factor_id: str
+    factor_type: str
+    revenue_impact_pct: float | None = None
+    ebitda_impact_pct: float | None = None
+    qualitative_impact: str | None = None
+    expected_move_pct: float | None = None
+    probability: float | None = None
+    execution_fraction: float | None = None
+    outlook_id: str | None = None
+    included: bool = True
+    notes: list[str] = field(default_factory=list)
+
+
+def financial_base(financials: list[dict], quarter: str) -> FinancialBase:
+    """Latest annual CorporateFinancialProfileSnapshot ending before the quarter starts."""
+    start, _ = quarter_bounds(quarter)
+    annual = [f for f in financials
+              if f.get("snapshot_frequency") == "annual" and parse_date(f.get("period_end_date"))
+              and parse_date(f["period_end_date"]) < start]
+    if not annual:
+        return FinancialBase(None, None, None)
+    best = max(annual, key=lambda f: f["period_end_date"])
+    return FinancialBase(best.get("revenue"), best.get("ebitda"), best.get("id"))
+
+
+def index_outlooks(outlooks: list[dict]) -> dict:
+    """(entity_id|None, factor_id, quarter) -> {precedence_key: record}"""
+    idx: dict = {}
+    for o in outlooks:
+        company = o.get("entity_id")
+        override = o.get("outlook_source") == "user_override"
+        key = ("company" if company else "shared") + ("_override" if override else "")
+        idx.setdefault((company, o["factor_id"], o["fiscal_quarter_label"]), {})[key] = o
+    return idx
+
+
+def pick_outlook(idx: dict, entity_id: str, factor_id: str, quarter: str) -> dict | None:
+    candidates = {}
+    candidates.update(idx.get((None, factor_id, quarter), {}))
+    candidates.update(idx.get((entity_id, factor_id, quarter), {}))
+    for key in OUTLOOK_PRECEDENCE:
+        if key in candidates:
+            return candidates[key]
+    return None
+
+
+def contribution(sens: dict, outlook: dict | None, base: FinancialBase) -> Contribution:
+    q = sens["fiscal_quarter_label"]
+    c = Contribution(factor_id=sens["factor_id"], factor_type=sens["factor_type"],
+                     outlook_id=outlook.get("id") if outlook else None)
+    if sens.get("change_classification") == "retired" or sens.get("include_in_aggregate") is False:
+        c.included = False
+        c.notes.append("excluded from aggregate (retired or include_in_aggregate=false)")
+
+    ftype = sens["factor_type"]
+    if ftype == "qualitative":
+        c.qualitative_impact = sens.get("qualitative_impact")
+        return c
+
+    if ftype == "continuous":
+        move = outlook.get("expected_move_pct") if outlook else None
+        c.expected_move_pct = move
+        if move is None:
+            c.notes.append("no expected_move_pct outlook; impact not computed")
+            return c
+        c.revenue_impact_pct = sens["revenue_elasticity"] * move
+        c.ebitda_impact_pct = sens["ebitda_elasticity"] * move
+        return c
+
+    if ftype == "event":
+        prob = outlook.get("probability") if outlook else None
+        if prob is None:
+            prob = 1.0
+            c.notes.append("no probability outlook; assumed 1.0")
+        frac = (sens.get("execution_profile") or {}).get(q, 0.0)
+        c.probability, c.execution_fraction = prob, frac
+        mag = sens["event_magnitude"]
+        margin = sens["event_ebitda_margin_pct"]
+        basis = sens["impact_basis"]
+        if basis == "pct_of_last_fy_revenue":
+            c.revenue_impact_pct = mag * frac * prob * 4
+            amount = (mag / 100 * base.fy_revenue * frac * prob) if base.fy_revenue else None
+        else:  # inr_crore
+            amount = mag * frac * prob
+            if base.q_revenue:
+                c.revenue_impact_pct = amount / base.q_revenue * 100
+            else:
+                c.notes.append("no financial base; revenue impact % not computed")
+        if amount is not None and base.q_ebitda:
+            c.ebitda_impact_pct = amount * margin / 100 / base.q_ebitda * 100
+        else:
+            c.notes.append("no positive FY EBITDA base; EBITDA impact % not computed")
+        return c
+
+    c.notes.append(f"unknown factor_type {ftype}")
+    return c
+
+
+def aggregate(entity_id: str, quarter: str, contributions: list[Contribution], base: FinancialBase,
+              sens_records: list[dict]) -> dict:
+    start, end = quarter_bounds(quarter)
+    numeric = [c for c in contributions if c.included and c.factor_type in ("continuous", "event")]
+    rev = sum(c.revenue_impact_pct for c in numeric if c.revenue_impact_pct is not None)
+    ebitda = sum(c.ebitda_impact_pct for c in numeric if c.ebitda_impact_pct is not None)
+
+    tally = {k: 0 for k in QUALITATIVE_SCORE}
+    for c in contributions:
+        if c.included and c.factor_type == "qualitative" and c.qualitative_impact in tally:
+            tally[c.qualitative_impact] += 1
+    score = sum(QUALITATIVE_SCORE[k] * n for k, n in tally.items())
+    if not any(tally.values()):
+        label = "none"
+    else:
+        label = "net_positive" if score > 0 else "net_negative" if score < 0 else "balanced"
+
+    def rank_key(c):
+        return c.ebitda_impact_pct if c.ebitda_impact_pct is not None else (c.revenue_impact_pct or 0)
+
+    ranked = sorted((c for c in numeric if rank_key(c)), key=rank_key)
+    warnings = sorted({f"{c.factor_id}: {n}" for c in contributions for n in c.notes})
+    confidences = [s["confidence_score"] for s in sens_records if s.get("confidence_score") is not None]
+    as_of = max((s["as_of_date"] for s in sens_records if s.get("as_of_date")), default=str(start))
+
+    return {
+        "node_type": "AggregateImpactSnapshot",
+        "id": f"agg:{entity_id}:{quarter}",
+        "snapshot_frequency": "quarterly",
+        "fiscal_quarter_label": quarter,
+        "period_start_date": str(start),
+        "period_end_date": str(end),
+        "entity_id": entity_id,
+        "net_revenue_impact_pct": round(rev, 3),
+        "net_ebitda_impact_pct": round(ebitda, 3),
+        "qualitative_tally": tally,
+        "qualitative_net_label": label,
+        "numeric_factor_count": len(numeric),
+        "top_positive_factor_id": ranked[-1].factor_id if ranked and rank_key(ranked[-1]) > 0 else None,
+        "top_negative_factor_id": ranked[0].factor_id if ranked and rank_key(ranked[0]) < 0 else None,
+        "base_quarterly_revenue_inr_cr": round(base.q_revenue, 2) if base.q_revenue else None,
+        "base_quarterly_ebitda_inr_cr": round(base.q_ebitda, 2) if base.q_ebitda else None,
+        "contributions": [
+            {k: (round(v, 3) if isinstance(v, float) else v) for k, v in vars(c).items() if k != "notes"}
+            for c in contributions
+        ],
+        "warnings": warnings,
+        "reported_or_estimated": "derived",
+        "source_name": "tools/build.py (derived from factor_sensitivities + outlooks)",
+        "source_url": f"repo://companies/{entity_id}/quarters/{quarter}",
+        "as_of_date": as_of,
+        "confidence_score": round(sum(confidences) / len(confidences), 2) if confidences else 0.0,
+    }

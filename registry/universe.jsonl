@@ -1,0 +1,1 @@
+{"node_type": "InvestmentUniverse", "id": "main", "universe_id": "main", "universe_name": "Invested and watchlist universe", "base_currency_iso": "INR", "source_name": "Repo setup", "source_url": "repo://registry/universe.jsonl", "as_of_date": "2026-10-18", "confidence_score": 1.0}

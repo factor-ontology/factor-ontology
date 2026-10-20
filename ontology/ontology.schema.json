@@ -1,0 +1,865 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/investment-ecosystem-ontology.schema.json",
+  "title": "Investment Ecosystem Ontology Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ontology_id",
+    "version",
+    "generated_on",
+    "description",
+    "design_choices",
+    "provenance_policy",
+    "temporal_model",
+    "identifier_policy",
+    "classification_policy",
+    "enumerations",
+    "common_property_groups",
+    "node_types",
+    "edge_types",
+    "neo4j_mapping_notes"
+  ],
+  "properties": {
+    "ontology_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changelog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "date",
+          "summary"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "design_choices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deliverables",
+        "scope",
+        "machine_readable_format",
+        "graph_platform_strategy",
+        "include_sample_company_instances"
+      ],
+      "properties": {
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scope": {
+          "const": "full_investment_ecosystem"
+        },
+        "machine_readable_format": {
+          "const": "json"
+        },
+        "graph_platform_strategy": {
+          "const": "agnostic_first_with_neo4j_mapping_notes"
+        },
+        "include_sample_company_instances": {
+          "const": false
+        }
+      }
+    },
+    "provenance_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_on",
+        "required_fields",
+        "confidence_score_range"
+      ],
+      "properties": {
+        "required_on": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "node_types",
+              "edge_types",
+              "snapshot_node_types"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "required_fields": {
+          "$ref": "#/$defs/provenanceFieldArray"
+        },
+        "confidence_score_range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minimum",
+            "maximum"
+          ],
+          "properties": {
+            "minimum": {
+              "const": 0.0
+            },
+            "maximum": {
+              "const": 1.0
+            }
+          }
+        }
+      }
+    },
+    "temporal_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_strategy",
+        "relationship_strategy",
+        "metric_profile_strategy",
+        "supported_snapshot_frequencies",
+        "dated_edge_required_fields"
+      ],
+      "properties": {
+        "default_strategy": {
+          "const": "hybrid"
+        },
+        "relationship_strategy": {
+          "const": "dated_edges"
+        },
+        "metric_profile_strategy": {
+          "const": "historical_snapshot_nodes"
+        },
+        "supported_snapshot_frequencies": {
+          "$ref": "#/$defs/snapshotFrequencyArray"
+        },
+        "dated_edge_required_fields": {
+          "$ref": "#/$defs/datedEdgeFieldArray"
+        }
+      }
+    },
+    "identifier_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corporate_entity_required",
+        "corporate_entity_optional"
+      ],
+      "properties": {
+        "corporate_entity_required": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "entity_id",
+              "legal_name",
+              "jurisdiction_iso"
+            ]
+          },
+          "contains": {
+            "const": "entity_id"
+          },
+          "minItems": 3,
+          "uniqueItems": true
+        },
+        "corporate_entity_optional": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "company_website",
+              "ticker",
+              "exchange",
+              "isin",
+              "cusip",
+              "lei"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "classification_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_strategy",
+        "optional_external_classifications"
+      ],
+      "properties": {
+        "canonical_strategy": {
+          "const": "custom_taxonomy_first"
+        },
+        "optional_external_classifications": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "gics_code",
+              "naics_code",
+              "sic_code",
+              "nace_code",
+              "isic_code"
+            ]
+          },
+          "minItems": 5,
+          "uniqueItems": true
+        }
+      }
+    },
+    "enumerations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temporal_strategy",
+        "snapshot_frequency",
+        "relationship_status",
+        "relationship_strength",
+        "reported_or_estimated",
+        "impact_direction",
+        "period_type",
+        "impact_channel",
+        "ownership_type",
+        "entity_type",
+        "factor_type",
+        "factor_category",
+        "factor_status",
+        "qualitative_impact",
+        "impact_basis",
+        "outlook_source",
+        "change_classification",
+        "universe_status",
+        "review_status",
+        "document_type"
+      ],
+      "properties": {
+        "temporal_strategy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/temporalStrategy"
+          },
+          "minItems": 7,
+          "uniqueItems": true
+        },
+        "snapshot_frequency": {
+          "$ref": "#/$defs/snapshotFrequencyArray"
+        },
+        "relationship_status": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "relationship_strength": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "reported_or_estimated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "impact_direction": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "period_type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "impact_channel": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "ownership_type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "entity_type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "factor_type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "factor_category": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "factor_status": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "qualitative_impact": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "impact_basis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "outlook_source": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "change_classification": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "universe_status": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "review_status": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "document_type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "common_property_groups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/propertyName"
+        },
+        "uniqueItems": true
+      },
+      "required": [
+        "provenance",
+        "dated_edge",
+        "period_snapshot",
+        "taxonomy_mapping",
+        "monetary_metric",
+        "revenue_edge_metric",
+        "supply_dependency_metric"
+      ],
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/provenanceFieldArray"
+        },
+        "dated_edge": {
+          "$ref": "#/$defs/datedEdgeFieldArray"
+        },
+        "period_snapshot": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "taxonomy_mapping": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "monetary_metric": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "revenue_edge_metric": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "supply_dependency_metric": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "node_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/nodeType"
+      }
+    },
+    "edge_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/edgeType"
+      }
+    },
+    "neo4j_mapping_notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "node_label_mapping",
+        "relationship_type_mapping",
+        "id_guidance",
+        "temporal_guidance",
+        "recommended_indexes"
+      ],
+      "properties": {
+        "status": {
+          "const": "guidance_only"
+        },
+        "node_label_mapping": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relationship_type_mapping": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id_guidance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "temporal_guidance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recommended_indexes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "propertyName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "nodeTypeName": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "edgeTypeName": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "temporalStrategy": {
+      "enum": [
+        "stable_node",
+        "reference_node",
+        "snapshot_node",
+        "event_node",
+        "dated_edge",
+        "instant_edge",
+        "atemporal_edge"
+      ]
+    },
+    "snapshotFrequency": {
+      "enum": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ]
+    },
+    "snapshotFrequencyArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/snapshotFrequency"
+      },
+      "contains": {
+        "const": "annual"
+      },
+      "minItems": 4,
+      "uniqueItems": true
+    },
+    "provenanceFieldArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/propertyName"
+      },
+      "contains": {
+        "const": "source_name"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "const": "source_url"
+          }
+        },
+        {
+          "contains": {
+            "const": "as_of_date"
+          }
+        },
+        {
+          "contains": {
+            "const": "confidence_score"
+          }
+        }
+      ],
+      "minItems": 4,
+      "uniqueItems": true
+    },
+    "datedEdgeFieldArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/propertyName"
+      },
+      "contains": {
+        "const": "from_date"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "const": "to_date"
+          }
+        },
+        {
+          "contains": {
+            "const": "relationship_status"
+          }
+        },
+        {
+          "contains": {
+            "const": "relationship_strength"
+          }
+        }
+      ],
+      "minItems": 4,
+      "uniqueItems": true
+    },
+    "requiredPropertyArrayWithProvenance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/propertyName"
+      },
+      "contains": {
+        "const": "source_name"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "const": "source_url"
+          }
+        },
+        {
+          "contains": {
+            "const": "as_of_date"
+          }
+        },
+        {
+          "contains": {
+            "const": "confidence_score"
+          }
+        }
+      ],
+      "minItems": 5,
+      "uniqueItems": true
+    },
+    "requiredEdgePropertyArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/propertyName"
+      },
+      "contains": {
+        "const": "from_date"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "const": "to_date"
+          }
+        },
+        {
+          "contains": {
+            "const": "relationship_status"
+          }
+        },
+        {
+          "contains": {
+            "const": "relationship_strength"
+          }
+        },
+        {
+          "contains": {
+            "const": "source_name"
+          }
+        },
+        {
+          "contains": {
+            "const": "source_url"
+          }
+        },
+        {
+          "contains": {
+            "const": "as_of_date"
+          }
+        },
+        {
+          "contains": {
+            "const": "confidence_score"
+          }
+        }
+      ],
+      "minItems": 8,
+      "uniqueItems": true
+    },
+    "nodeType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "category",
+        "temporal_strategy",
+        "description",
+        "required_properties",
+        "optional_properties",
+        "provenance_required"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/nodeTypeName"
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "temporal_strategy": {
+          "enum": [
+            "stable_node",
+            "reference_node",
+            "snapshot_node",
+            "event_node"
+          ]
+        },
+        "default_frequencies": {
+          "$ref": "#/$defs/snapshotFrequencyArray"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_properties": {
+          "$ref": "#/$defs/requiredPropertyArrayWithProvenance"
+        },
+        "optional_properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "uniqueItems": true
+        },
+        "provenance_required": {
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "temporal_strategy": {
+                "const": "snapshot_node"
+              }
+            },
+            "required": [
+              "temporal_strategy"
+            ]
+          },
+          "then": {
+            "required": [
+              "default_frequencies"
+            ],
+            "properties": {
+              "required_properties": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "const": "snapshot_frequency"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "edgeType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "category",
+        "temporal_strategy",
+        "from",
+        "to",
+        "description",
+        "required_properties",
+        "optional_properties",
+        "provenance_required"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/edgeTypeName"
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "temporal_strategy": {
+          "enum": [
+            "dated_edge",
+            "instant_edge",
+            "atemporal_edge"
+          ]
+        },
+        "symmetric": {
+          "type": "boolean"
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nodeTypeName"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nodeTypeName"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_properties": {
+          "$ref": "#/$defs/requiredEdgePropertyArray"
+        },
+        "optional_properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/propertyName"
+          },
+          "uniqueItems": true
+        },
+        "provenance_required": {
+          "const": true
+        }
+      }
+    }
+  }
+}
