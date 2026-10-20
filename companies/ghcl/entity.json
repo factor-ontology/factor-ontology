@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "ghcl",
+  "entity_id": "ghcl",
+  "legal_name": "GHCL Limited",
+  "short_name": "GHCL",
+  "jurisdiction_iso": "IN",
+  "ticker": "GHCL",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.ghcl.co.in",
+  "fiscal_year_end_month": 3,
+  "source_name": "GHCL Q1 FY27 investor presentation p.20 (About us)",
+  "source_url": "doc://ghcl-fy27q1-presentation",
+  "as_of_date": "2026-08-10",
+  "confidence_score": 0.95
+}
