@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate all instance data (registry, companies, sources) against ontology v0.3.0 and factor-layer rules.
+"""Validate all instance data (registry, companies, sources) against ontology v0.4.0 and factor-layer rules.
 
 Usage: python3 tools/validate_instances.py      (exit 1 on errors; warnings never fail)
 """
@@ -126,6 +126,9 @@ def validate(data: repo_data.RepoData) -> Report:
             alias_owner.setdefault(key, fid)
         if d.get("first_seen_quarter") and not QUARTER_RE.match(d["first_seen_quarter"]):
             rep.err(w, "first_seen_quarter must look like FY27Q2")
+        if d.get("factor_type") == "qualitative" and not (d.get("rise_means") or "").strip():
+            rep.err(w, "qualitative factor needs rise_means (what a rise in this factor is, e.g. "
+                       "'net FPI buying increases'); sensitivities and outlooks are read against it")
     parents = {f: d.get("parent_factor_id") for f, d in factors.items()}
     for f, p in parents.items():
         if p and p not in factors:
@@ -220,8 +223,15 @@ def validate(data: repo_data.RepoData) -> Report:
         elif ft == "qualitative":
             if basis != "qualitative_scale":
                 rep.err(w, "qualitative factors use impact_basis qualitative_scale")
-            if not d.get("qualitative_impact"):
-                rep.err(w, "qualitative factor needs qualitative_impact")
+            if "qualitative_impact" in d:
+                rep.err(w, "qualitative_impact is derived since v0.4.0: record exposure here as impact_direction "
+                           "+ exposure_strength, and how the factor plays out this quarter in the outlook "
+                           "(expected_qualitative_move)")
+            if d.get("impact_direction") not in ("positive", "negative", "neutral"):
+                rep.err(w, "qualitative factor needs impact_direction positive, negative or neutral (effect on the "
+                           "company when the factor rises; for two-sided factors record the net direction)")
+            if not d.get("exposure_strength"):
+                rep.err(w, "qualitative factor needs exposure_strength (low, medium, high or critical)")
             numeric = [k for k in ("revenue_elasticity", "ebitda_elasticity", "event_magnitude") if k in d]
             if numeric:
                 rep.err(w, f"qualitative factor must not carry numeric fields {numeric}")
@@ -252,6 +262,11 @@ def validate(data: repo_data.RepoData) -> Report:
         if f:
             if f["factor_type"] == "continuous" and not isinstance(d.get("expected_move_pct"), (int, float)):
                 rep.err(w, "continuous factor outlook needs numeric expected_move_pct")
+            if f["factor_type"] == "qualitative" and not d.get("expected_qualitative_move"):
+                rep.err(w, "qualitative factor outlook needs expected_qualitative_move "
+                           "(strong_fall, fall, flat, rise, strong_rise — read against the factor's rise_means)")
+            if f["factor_type"] != "qualitative" and d.get("expected_qualitative_move"):
+                rep.err(w, "expected_qualitative_move is only for qualitative factors")
             if f["factor_type"] == "event":
                 p = d.get("probability")
                 if not isinstance(p, (int, float)) or not 0 <= p <= 1:
@@ -267,7 +282,7 @@ def validate(data: repo_data.RepoData) -> Report:
             continue
         base = impact.financial_base(fin[eid], q)
         for d in recs:
-            if d.get("factor_type") in ("continuous", "event") and d.get("change_classification") != "retired":
+            if d.get("change_classification") != "retired":
                 if not impact.pick_outlook(oidx, eid, d["factor_id"], q):
                     rep.warn(f"{eid} {q}", f"no outlook for {d['factor_id']!r}")
             if d.get("factor_type") == "event" and not base.fy_revenue:
@@ -276,7 +291,11 @@ def validate(data: repo_data.RepoData) -> Report:
 
     # ---- actuals
     for r in data.of("FactorActualSnapshot"):
-        check_factor_ref(r.data, r.where, r.data.get("fiscal_quarter_label"))
+        f = check_factor_ref(r.data, r.where, r.data.get("fiscal_quarter_label"))
+        qual_fields = [k for k in ("actual_qualitative_move", "predicted_qualitative_impact",
+                                   "realised_qualitative_impact") if k in r.data]
+        if f and qual_fields and f.get("factor_type") != "qualitative":
+            rep.err(r.where, f"{qual_fields} are only for qualitative factors")
 
     # ---- edges
     for r in data.edges:

@@ -2,12 +2,12 @@
 
 Forward-looking factor-impact graph for an NSE invested and watchlist universe. For each company and fiscal quarter it records which factors drive revenue and EBITDA, how strongly, what each factor is expected to do, and the net expected impact. History builds up one quarter at a time; after results, actuals are scored against predictions.
 
-Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with a factor-impact layer.
+Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with a factor-impact layer (v0.4.0: qualitative exposure separated from the quarterly reading).
 
 ## Layout
 
 ```
-ontology/            ontology.json (catalog v0.3.0), ontology.schema.json, ontology.md (spec; factor layer = section 11)
+ontology/            ontology.json (catalog v0.4.0), ontology.schema.json, ontology.md (spec; factor layer = section 11)
 registry/
   factors.jsonl      master factor list, shared across companies (grows; never deleted, only retired)
   entities.jsonl     external companies: customers, suppliers, competitors (any market, listed or private)
@@ -29,7 +29,7 @@ build/               generated, git-ignored: factor_ontology.duckdb, dashboard_d
 |---|---|---|---|
 | continuous | elasticity (% per 1% move) for revenue and EBITDA | expected move % | elasticity × move |
 | event | magnitude (% of last FY revenue or INR crore), incremental margin, execution profile | probability | magnitude × share executing this quarter × probability |
-| qualitative | very negative … very positive | — | separate tally, never summed with numbers |
+| qualitative | exposure: direction when the factor rises + strength | how it plays out: strong_fall … strong_rise | direction × move → very negative … very positive; separate tally, never summed |
 
 Numeric impacts are % of the quarterly base (last FY ÷ 4). Fiscal quarters follow the Indian FY: FY27Q3 = Oct–Dec 2026.
 

@@ -33,6 +33,10 @@ def outlook(fid, entity=None, **kw):
             "factor_id": fid, "entity_id": entity, "outlook_source": "inferred", "rationale": "test", **kw, **PROV}
 
 
+QUAL = sens("us_clean_energy_policy", "qualitative", "qualitative_scale", impact_direction="positive",
+            exposure_strength="high")
+
+
 def write(root, rel, records, single=False):
     p = root / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +48,12 @@ def make(root: Path):
         factor("steel_hrc_price", "Steel HRC price", "commodity", "continuous", "INR/tonne", aliases=["HRC"]),
         factor("inr_per_usd", "INR per USD", "currency", "continuous", "INR"),
         factor("demo_customer_orders", "Demo customer order inflow", "order_book", "event", "INR crore"),
-        factor("us_clean_energy_policy", "US clean-energy policy", "policy_regulation", "qualitative", "scale"),
+        factor("us_clean_energy_policy", "US clean-energy policy", "policy_regulation", "qualitative", "scale",
+               rise_means="US policy becomes more supportive of clean energy"),
+        factor("demo_price_competition", "Demo price competition", "competition", "qualitative", "scale",
+               rise_means="price competition intensifies"),
+        factor("demo_no_outlook_theme", "Demo theme without outlook", "macro", "qualitative", "scale",
+               rise_means="theme strengthens"),
     ])
     write(root, "registry/entities.jsonl", [])
     write(root, "registry/universe.jsonl", [
@@ -56,6 +65,8 @@ def make(root: Path):
     write(root, "registry/outlook/FY27Q3.jsonl", [
         outlook("steel_hrc_price", expected_move_pct=5.0),
         outlook("inr_per_usd", expected_move_pct=-2.0),
+        outlook("us_clean_energy_policy", expected_qualitative_move="rise"),
+        outlook("demo_price_competition", expected_qualitative_move="strong_rise"),
     ])
     write(root, "sources/sources.jsonl", [
         {"node_type": "SourceDocument", "id": "doc1", "document_id": "doc1", "entity_id": E,
@@ -77,7 +88,11 @@ def make(root: Path):
         sens("demo_customer_orders", "event", "pct_of_last_fy_revenue", event_magnitude=5.0,
              event_ebitda_margin_pct=25.0, execution_profile={"FY27Q3": 0.2, "FY27Q4": 0.3, "FY28Q1": 0.5},
              evidence_document_ids=["doc1"]),
-        sens("us_clean_energy_policy", "qualitative", "qualitative_scale", qualitative_impact="positive"),
+        QUAL,
+        sens("demo_price_competition", "qualitative", "qualitative_scale", impact_direction="negative",
+             exposure_strength="medium"),
+        sens("demo_no_outlook_theme", "qualitative", "qualitative_scale", impact_direction="positive",
+             exposure_strength="low"),
     ])
     write(root, f"{q}/factor_outlook.jsonl", [outlook("demo_customer_orders", entity=E, probability=0.8)])
 
@@ -105,8 +120,17 @@ def main():
         # order: rev 5*0.2*0.8*4 = 3.2 ; amount 0.05*600*0.2*0.8 = 4.8 cr ; ebitda 4.8*0.25/30*100 = 4.0
         check(abs(agg["net_revenue_impact_pct"] - 2.4) < 1e-6, f"revenue {agg['net_revenue_impact_pct']} != 2.4")
         check(abs(agg["net_ebitda_impact_pct"] - (-0.8)) < 1e-6, f"ebitda {agg['net_ebitda_impact_pct']} != -0.8")
-        check(agg["qualitative_tally"]["positive"] == 1 and agg["qualitative_net_label"] == "net_positive",
-              "qualitative tally wrong")
+        # qualitative = exposure direction x quarterly move: positive x rise -> positive; negative x strong_rise ->
+        # very_negative; no outlook -> not assessed (not tallied). Net score 1 - 2 = -1 -> net_negative.
+        qc = {c["factor_id"]: c for c in agg["contributions"]}
+        check(qc["us_clean_energy_policy"]["qualitative_impact"] == "positive", "positive x rise should be positive")
+        check(qc["demo_price_competition"]["qualitative_impact"] == "very_negative",
+              "negative x strong_rise should be very_negative")
+        check(qc["demo_no_outlook_theme"]["qualitative_impact"] is None, "no outlook should leave impact unassessed")
+        check(agg["qualitative_tally"]["positive"] == 1 and agg["qualitative_tally"]["very_negative"] == 1
+              and sum(agg["qualitative_tally"].values()) == 2 and agg["qualitative_net_label"] == "net_negative",
+              f"qualitative tally wrong: {agg['qualitative_tally']} {agg['qualitative_net_label']}")
+        check(any("demo_no_outlook_theme" in w for w in agg["warnings"]), "missing qualitative outlook not warned")
         check(agg["top_positive_factor_id"] == "demo_customer_orders", "top positive wrong")
         check(agg["top_negative_factor_id"] == "steel_hrc_price", "top negative wrong")
         check(agg["base_quarterly_revenue_inr_cr"] == 150.0, "quarterly base wrong")
@@ -116,6 +140,9 @@ def main():
         con = duckdb.connect(str(root / "build/factor_ontology.duckdb"), read_only=True)
         n = con.execute("SELECT count(*) FROM exposure WHERE factor_id='inr_per_usd'").fetchone()[0]
         check(n == 1, "exposure view query failed")
+        row = con.execute("SELECT impact_direction, qualitative_move, qualitative_impact FROM exposure "
+                          "WHERE factor_id='demo_price_competition'").fetchone()
+        check(row == ("negative", "strong_rise", "very_negative"), f"exposure view qualitative columns wrong: {row}")
         con.close()
 
         # user override takes precedence over shared outlook
@@ -123,6 +150,8 @@ def main():
             outlook("steel_hrc_price", expected_move_pct=5.0),
             dict(outlook("steel_hrc_price", expected_move_pct=-10.0), id="out:ovr:steel", outlook_source="user_override"),
             outlook("inr_per_usd", expected_move_pct=-2.0),
+            outlook("us_clean_energy_policy", expected_qualitative_move="rise"),
+            outlook("demo_price_competition", expected_qualitative_move="strong_rise"),
         ])
         run(root)
         agg = json.loads((root / f"companies/{E}/quarters/FY27Q3/aggregate_impact.json").read_text())
@@ -131,13 +160,27 @@ def main():
         # negative cases must fail validation
         q = root / f"companies/{E}/quarters/FY27Q3/factor_sensitivities.jsonl"
         good = q.read_text()
-        bad = [
-            sens("us_clean_energy_policy", "qualitative", "qualitative_scale", qualitative_impact="positive",
-                 revenue_elasticity=1.0),
-        ]
-        q.write_text(good.replace(json.dumps(sens("us_clean_energy_policy", "qualitative", "qualitative_scale",
-                                                   qualitative_impact="positive")), json.dumps(bad[0])))
-        check(run(root, "--check").returncode == 1, "qualitative with numeric field should fail")
+        for bad, msg in [
+            (dict(QUAL, revenue_elasticity=1.0), "qualitative with numeric field should fail"),
+            (dict(QUAL, qualitative_impact="positive"), "authored qualitative_impact (pre-v0.4.0) should fail"),
+            (dict(QUAL, impact_direction="mixed"), "impact_direction mixed should fail"),
+            ({k: v for k, v in QUAL.items() if k != "exposure_strength"}, "missing exposure_strength should fail"),
+        ]:
+            q.write_text(good.replace(json.dumps(QUAL), json.dumps(bad)))
+            check(run(root, "--check").returncode == 1, msg)
+        q.write_text(good)
+        fpath = root / "registry/factors.jsonl"
+        fgood = fpath.read_text()
+        fpath.write_text(fgood.replace('"rise_means": "price competition intensifies", ', ""))
+        check(run(root, "--check").returncode == 1, "qualitative factor without rise_means should fail")
+        fpath.write_text(fgood)
+        opath = root / "registry/outlook/FY27Q3.jsonl"
+        ogood = opath.read_text()
+        opath.write_text(ogood.replace('"expected_qualitative_move": "rise", ', ""))
+        check(run(root, "--check").returncode == 1, "qualitative outlook without move should fail")
+        opath.write_text(ogood.replace('"expected_move_pct": -2.0', '"expected_move_pct": -2.0, "expected_qualitative_move": "rise"'))
+        check(run(root, "--check").returncode == 1, "qualitative move on a continuous outlook should fail")
+        opath.write_text(ogood)
         q.write_text(good.replace('"FY28Q1": 0.5', '"FY28Q1": 0.9'))
         check(run(root, "--check").returncode == 1, "execution profile > 1 should fail")
         q.write_text(good.replace('"factor_id": "inr_per_usd"', '"factor_id": "inr_usd_typo"'))
