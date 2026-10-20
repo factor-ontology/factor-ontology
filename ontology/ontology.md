@@ -337,10 +337,12 @@ Indian fiscal year: `FY27Q1` = 1 Apr–30 Jun 2026, `FY27Q2` = Jul–Sep 2026, `
 
 ```
 registry/factors.jsonl                      Factor
-registry/entities.jsonl                     CorporateEntity (external: customers, suppliers, competitors)
+registry/entities.jsonl                     CorporateEntity only (external: customers, suppliers, competitors)
+registry/ecosystem.jsonl                    shared non-company nodes (commodities, inputs, markets, segments, regimes, shocks, regions)
 registry/universe.jsonl                     InvestmentUniverse + IN_UNIVERSE edges
 registry/outlook/<FYxxQn>.jsonl             FactorOutlookSnapshot for shared factors
 companies/<entity_id>/entity.json           CorporateEntity
+companies/<entity_id>/nodes.jsonl           nodes owned by the company (plants, mines, brands, segments)
 companies/<entity_id>/edges.jsonl           dated ecosystem edges (SUPPLIES_TO, SENSITIVE_TO, REPRESENTS ...)
 companies/<entity_id>/financials.jsonl      CorporateFinancialProfileSnapshot (annual base)
 companies/<entity_id>/quarters/<FYxxQn>/

@@ -14,6 +14,10 @@ class Rec:
     folder_entity: str | None = None
     folder_quarter: str | None = None
 
+    @property
+    def file(self) -> str:
+        return self.where.rsplit(":", 1)[0]
+
 
 @dataclass
 class RepoData:
@@ -41,7 +45,8 @@ def _add_file(out: RepoData, path: Path, entity=None, quarter=None, single=False
 def load(root: Path = DATA_ROOT) -> RepoData:
     out = RepoData()
     reg = root / "registry"
-    for name in ("factors.jsonl", "entities.jsonl", "universe.jsonl"):
+    # entities.jsonl: external CorporateEntity only; ecosystem.jsonl: shared non-company nodes
+    for name in ("factors.jsonl", "entities.jsonl", "ecosystem.jsonl", "universe.jsonl"):
         _add_file(out, reg / name)
     for p in sorted((reg / "outlook").glob("*.jsonl")) if (reg / "outlook").exists() else []:
         _add_file(out, p, quarter=p.stem)
@@ -51,6 +56,7 @@ def load(root: Path = DATA_ROOT) -> RepoData:
         eid = cdir.name
         if (cdir / "entity.json").exists():
             _add_file(out, cdir / "entity.json", entity=eid, single=True)
+        _add_file(out, cdir / "nodes.jsonl", entity=eid)   # nodes owned by this company (plants, mines, segments)
         _add_file(out, cdir / "edges.jsonl", entity=eid)
         _add_file(out, cdir / "financials.jsonl", entity=eid)
         qroot = cdir / "quarters"

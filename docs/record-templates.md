@@ -25,7 +25,7 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
 }
 ```
 
-## External entity — `registry/entities.jsonl`
+## External company — `registry/entities.jsonl` (CorporateEntity only)
 
 ```json
 {
@@ -37,6 +37,40 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
   "ticker": "EXMP",
   "exchange": "NYSE",
   "entity_type": "public_company",
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
+## Shared ecosystem node — `registry/ecosystem.jsonl`
+
+Commodities, raw materials, markets, customer segments, regulatory regimes, shocks and regions that several companies can point at. Reuse an existing id before adding one. No `CorporateEntity`, factor-layer or snapshot-of-a-company records here.
+
+```json
+{
+  "node_type": "InputCommodity",
+  "id": "thermal_coal_imported",
+  "commodity_name": "Imported thermal coal",
+  "benchmark_name": "Seaborne thermal coal index",
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
+## Company-owned node — `companies/<entity_id>/nodes.jsonl`
+
+Plants, mines, brands and reportable segments that belong to one company.
+
+```json
+{
+  "node_type": "OperationalFacility",
+  "id": "demo_engineering_pune_plant",
+  "facility_name": "Demo Engineering Pune machining plant",
+  "facility_type": "plant",
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",
