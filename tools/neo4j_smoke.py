@@ -57,6 +57,7 @@ def main() -> int:
     print("params:", params)
     fails = []
     want_labels = Counter(n["node_type"] for n in g["nodes"])
+    n_companies = len({e["from_id"] for e in g["edges"] if e["edge_type"] == "SENSITIVE_TO"})
     want_rels = Counter(e["edge_type"] for e in g["edges"])
 
     with GraphDatabase.driver(os.environ["NEO4J_URI"],
@@ -106,7 +107,8 @@ def main() -> int:
                     fails.append(f"search phrase {t['text']!r} failed: {exc}")
                     continue
                 print(f"  phrase {len(rows):>4} rows  {t['text']}  {p}")
-                if not rows:
+                peer_query = "peer" in t["cypher"]
+                if not rows and not (peer_query and n_companies < 2):
                     fails.append(f"search phrase {t['text']!r} returned no rows for {p}")
 
     if fails:
