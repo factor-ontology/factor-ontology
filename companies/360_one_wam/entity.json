@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "360_one_wam",
+  "entity_id": "360_one_wam",
+  "legal_name": "360 ONE WAM Limited",
+  "short_name": "360 ONE",
+  "jurisdiction_iso": "IN",
+  "ticker": "360ONE",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.360.one",
+  "fiscal_year_end_month": 3,
+  "source_name": "CARE Ratings release (11 Sep 2026) p.4-5 (about the company, 32 offices, 1,750+ employees); ISIN not in the uploaded documents, left blank",
+  "source_url": "doc://360_one_wam-fy27q2-care-rating",
+  "as_of_date": "2026-09-11",
+  "confidence_score": 0.9
+}
