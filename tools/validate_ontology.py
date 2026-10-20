@@ -66,7 +66,7 @@ def validate(catalog_path: Path, schema_path: Path) -> list[str]:
             errors.append(f"edge {e['type']}: missing required fields {sorted(missing)}")
 
     enums = catalog.get("enumerations", {})
-    for name in ("factor_type", "qualitative_impact", "impact_basis"):
+    for name in ("factor_type", "qualitative_impact", "qualitative_move", "impact_basis"):
         if name not in enums:
             errors.append(f"enumeration {name} missing (required by factor-impact layer)")
     return errors

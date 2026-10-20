@@ -45,6 +45,10 @@ def compute(data: repo_data.RepoData):
                          "applied_probability": c.probability,
                          "applied_execution_fraction": c.execution_fraction,
                          "applied_outlook_id": c.outlook_id,
+                         "applied_qualitative_move": c.qualitative_move,
+                         "computed_qualitative_impact": c.qualitative_impact,
+                         "impact_direction": s.get("impact_direction"),
+                         "exposure_strength": s.get("exposure_strength"),
                          "included_in_aggregate": c.included,
                          "computation_notes": "; ".join(c.notes) or None})
         aggregates.append(impact.aggregate(eid, q, contribs, base, recs))
@@ -104,7 +108,9 @@ def build_duckdb(data, aggregates, rows, out: Path):
     con.execute("""
         CREATE VIEW exposure AS
         SELECT s.fiscal_quarter_label AS quarter, s.factor_id, f.factor_name, f.factor_category, s.factor_type,
-               s.entity_id, s.revenue_elasticity, s.ebitda_elasticity, s.event_magnitude, s.qualitative_impact,
+               s.entity_id, s.revenue_elasticity, s.ebitda_elasticity, s.event_magnitude,
+               s.impact_direction, s.exposure_strength, s.applied_qualitative_move AS qualitative_move,
+               s.computed_qualitative_impact AS qualitative_impact,
                s.computed_revenue_impact_pct, s.computed_ebitda_impact_pct, s.change_classification, s.confidence_score
         FROM sensitivities s LEFT JOIN factors f USING (factor_id)
     """)

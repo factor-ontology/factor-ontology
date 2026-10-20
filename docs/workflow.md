@@ -56,12 +56,13 @@ Never edit a quarter folder after its PR is merged, except to add `actuals.jsonl
 |---|---|---|---|
 | continuous | Commodity, FX, rates, prices | `revenue_elasticity`, `ebitda_elasticity` = % change per 1% factor move | `expected_move_pct` |
 | event | Order book, key customer orders, commissioning, capacity, one-offs | `event_magnitude` (% of last FY revenue, or INR crore), `event_ebitda_margin_pct`, `execution_profile` {quarter: share} | `probability` 0–1 |
-| qualitative | Policy, regulation, sentiment | `qualitative_impact`: very_negative … very_positive | optional |
+| qualitative | Policy, regulation, sentiment, competition | Exposure: `impact_direction` (effect when the factor rises, per its `rise_means`) + `exposure_strength` | `expected_qualitative_move`: strong_fall … strong_rise (required) |
 
 - Rates use percentage points: `rbi_repo_rate` move 0.25 = 25 bps; elasticity is per 1 percentage point.
 - **Signs:** a positive elasticity means the metric rises when the factor rises. Event magnitude is negative for losses (cancelled order, plant shutdown).
 - **Deriving elasticities:** show the arithmetic. Example: steel is 30% of revenue as raw material cost, EBITDA margin 20%, 50% pass-through with a lag → EBITDA elasticity ≈ −0.30 × 0.5 / 0.20 = −0.75.
 - **No double counting:** if a policy's money effect flows through another factor (US fuel-cell policy → Bloom orders), keep the policy qualitative and quantify only the order factor. For numeric parent/child pairs set `include_in_aggregate: false` on one.
+- **Qualitative = exposure × how the factor plays out.** Keep the two apart as for continuous factors: the sensitivity says which way the company is exposed (FPI inflows help 360 ONE → `positive`); the outlook says what the factor does this quarter (FPI selling → `fall`). The build derives the label (`negative`). Never write `qualitative_impact` by hand. Put market-wide readings in the shared outlook file so all exposed companies agree.
 - **Never** turn qualitative ratings into numbers inside the aggregate.
 
 ## PR summary (top of every pull request)

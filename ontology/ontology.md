@@ -1,5 +1,7 @@
 # Investment Ecosystem Ontology Specification
 
+> Version 0.4.0: qualitative factors split into exposure (sensitivity: `impact_direction`, `exposure_strength`) and quarterly reading (outlook: `expected_qualitative_move`); the quarter's `qualitative_impact` is derived. Factor gains `rise_means`. See section 11.3.
+>
 > Version 0.3.0 additions: factor-impact layer (factor registry, quarterly factor sensitivity, outlook, aggregate impact and actuals, source documents, investment universe). See section 11.
 >
 > Version 0.2.0 additions: valuation, ownership, executives, analyst estimates, management guidance, ESG, carbon emissions, credit ratings, employee headcount, intellectual property, auditors, hedges, related-party links, succession, and event linkage. See `ontology.json` `changelog` for details.
@@ -286,7 +288,7 @@ The ontology remains platform-agnostic, but maps naturally to Neo4j:
 - Keep reported values and estimated values distinguishable via `reported_or_estimated`.
 
 
-## 11. Factor-impact layer (v0.3.0)
+## 11. Factor-impact layer (v0.3.0, qualitative split v0.4.0)
 
 The ecosystem nodes above describe *what a company is connected to*. The factor-impact layer answers *what moves its revenue and EBITDA, how strongly, and what is expected this quarter*.
 
@@ -319,11 +321,21 @@ The ecosystem nodes above describe *what a company is connected to*. The factor-
 |---|---|---|---|---|
 | `continuous` | `elasticity_pct_per_1pct` | `revenue_elasticity`, `ebitda_elasticity` | `expected_move_pct` | elasticity × expected move (% of quarterly base) |
 | `event` | `pct_of_last_fy_revenue` or `inr_crore` | `event_magnitude`, `event_ebitda_margin_pct`, `execution_profile` | `probability` | magnitude × share executing this quarter × probability, expressed as % of quarterly base |
-| `qualitative` | `qualitative_scale` | `qualitative_impact` (very_negative … very_positive) | optional | **None.** Counted in a separate qualitative tally; never summed with numbers. |
+| `qualitative` | `qualitative_scale` | `impact_direction` (positive / negative / neutral when the factor rises) and `exposure_strength` | `expected_qualitative_move` (strong_fall … strong_rise) | **None.** Derived label `qualitative_impact` = direction × move, counted in a separate qualitative tally; never summed with numbers. |
 
 Quarterly base = last full fiscal year revenue (or EBITDA) ÷ 4, taken from the latest annual `CorporateFinancialProfileSnapshot` that ends before the quarter starts.
 
 Event EBITDA impact = event revenue amount × `event_ebitda_margin_pct`, as % of quarterly EBITDA base.
+
+**Qualitative factors (v0.4.0).** Exposure and the quarter's reading are separate records, as for continuous factors:
+
+- `Factor.rise_means` (required for qualitative factors) defines what a *rise* is, e.g. "net FPI buying of Indian equities increases".
+- The sensitivity holds exposure: `impact_direction` (the effect on the company when the factor rises) and `exposure_strength` (low, medium, high, critical). It never holds `qualitative_impact`.
+- The outlook holds how the factor plays out in the quarter: `expected_qualitative_move` on the `qualitative_move` scale (strong_fall −2, fall −1, flat 0, rise +1, strong_rise +2). Market-wide themes take a shared outlook, so every exposed company reads the same move.
+- The build derives `qualitative_impact` = sign(direction) × move score, clamped to −2 … +2 and labelled very_negative … very_positive. Without an outlook the impact is not assessed and is left out of the tally, with a warning.
+- Actuals record `actual_qualitative_move` with `predicted_qualitative_impact` and `realised_qualitative_impact`.
+
+Example: FPI flows for a wealth manager. Exposure `positive` (inflows lift AUM and mandates); FY27Q2 outlook `fall` → impact `negative`. The same factor for a company hurt by inflows would carry `negative` exposure and read `positive` from the same shared outlook.
 
 ### 11.4 Overlap rule
 

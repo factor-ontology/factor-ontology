@@ -25,6 +25,27 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
 }
 ```
 
+Qualitative factors also need `rise_means`: one plain sentence saying what a *rise* in the factor is. Every company's `impact_direction` and every quarter's `expected_qualitative_move` is read against it.
+
+```json
+{
+  "node_type": "Factor",
+  "id": "us_clean_energy_policy",
+  "factor_id": "us_clean_energy_policy",
+  "factor_name": "US clean-energy policy",
+  "factor_category": "policy_regulation",
+  "factor_type": "qualitative",
+  "unit": "scale",
+  "status": "active",
+  "first_seen_quarter": "FY27Q3",
+  "rise_means": "US policy becomes more supportive of clean energy",
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
 ## External entity — `registry/entities.jsonl`
 
 ```json
@@ -256,6 +277,8 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
 
 ## Sensitivity: qualitative
 
+The sensitivity records **exposure only**, like an elasticity: `impact_direction` is the effect on the company when the factor rises (per the factor's `rise_means`): `positive`, `negative` or `neutral`. For a two-sided factor, record the net direction and explain both sides in the rationale. `exposure_strength` is `low`, `medium`, `high` or `critical`. Do **not** write `qualitative_impact` here. It is derived each quarter from the outlook (below).
+
 ```json
 {
   "node_type": "FactorSensitivitySnapshot",
@@ -270,8 +293,9 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
   "impact_basis": "qualitative_scale",
   "change_classification": "new",
   "review_status": "approved",
-  "rationale": "test",
-  "qualitative_impact": "positive",
+  "rationale": "Why the company gains when US clean-energy policy becomes more supportive, and how much it matters.",
+  "impact_direction": "positive",
+  "exposure_strength": "high",
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",
@@ -301,6 +325,32 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
 }
 ```
 
+### Qualitative outlook: how the factor plays out this quarter
+
+`expected_qualitative_move` is one of `strong_fall`, `fall`, `flat`, `rise`, `strong_rise`, read against the factor's `rise_means`. Market-wide themes (FPI flows, a SEBI rule, a conflict) go in the shared `registry/outlook/FYxxQn.jsonl` so every exposed company uses the same reading; company-only themes go in the company folder.
+
+The quarter's impact is derived by `tools/build.py`: direction (positive +1, neutral 0, negative −1) × move (−2 … +2), labelled `very_negative` … `very_positive`. Example: FPI flows, exposure positive (inflows help), outlook `fall` → `negative`.
+
+```json
+{
+  "node_type": "FactorOutlookSnapshot",
+  "id": "out:shared:us_clean_energy_policy:FY27Q3",
+  "snapshot_frequency": "quarterly",
+  "fiscal_quarter_label": "FY27Q3",
+  "period_start_date": "2026-10-01",
+  "period_end_date": "2026-12-31",
+  "factor_id": "us_clean_energy_policy",
+  "entity_id": null,
+  "outlook_source": "inferred",
+  "rationale": "Why policy is expected to become more supportive in the quarter, with evidence.",
+  "expected_qualitative_move": "rise",
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
 ## Actual (after results) — `quarters/<FYxxQn>/actuals.jsonl`
 
 ```json
@@ -317,6 +367,30 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
   "predicted_ebitda_impact_pct": -3.0,
   "realised_ebitda_impact_pct": -4.1,
   "error_note": "Move larger than expected; pass-through as modelled.",
+  "recalibration_flag": false,
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
+For a qualitative factor, record how it actually played out and the label it produced:
+
+```json
+{
+  "node_type": "FactorActualSnapshot",
+  "id": "act:demo_engineering:us_clean_energy_policy:FY27Q3",
+  "snapshot_frequency": "quarterly",
+  "fiscal_quarter_label": "FY27Q3",
+  "period_start_date": "2026-10-01",
+  "period_end_date": "2026-12-31",
+  "entity_id": "demo_engineering",
+  "factor_id": "us_clean_energy_policy",
+  "actual_qualitative_move": "fall",
+  "predicted_qualitative_impact": "positive",
+  "realised_qualitative_impact": "negative",
+  "error_note": "Expected support to widen; instead credits were cut in November.",
   "recalibration_flag": false,
   "source_name": "synthetic test",
   "source_url": "test://",

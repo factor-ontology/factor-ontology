@@ -1,6 +1,6 @@
 {
   "ontology_id": "investment_ecosystem_ontology",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "generated_on": "2026-10-18",
   "description": "Graph-database-agnostic ontology library for investment ecosystem analysis, with a factor-impact layer linking factors to company revenue and EBITDA by quarter.",
   "changelog": [
@@ -18,6 +18,11 @@
       "version": "0.3.0",
       "date": "2026-10-18",
       "summary": "Add factor-impact layer: Factor registry node, FactorSensitivitySnapshot, FactorOutlookSnapshot, AggregateImpactSnapshot, FactorActualSnapshot, SourceDocument and InvestmentUniverse nodes; REPRESENTS, CHILD_OF_FACTOR, SENSITIVE_TO, IN_UNIVERSE, HAS_FACTOR_SENSITIVITY, MEASURES_FACTOR, HAS_FACTOR_OUTLOOK, HAS_AGGREGATE_IMPACT, HAS_FACTOR_ACTUAL and EVIDENCED_BY edges; enums for factor_type, factor_category, factor_status, qualitative_impact, impact_basis, outlook_source, change_classification, universe_status and review_status. Three impact types: continuous (elasticity), event (magnitude x execution x probability), qualitative (5-point scale, never summed with numeric impact). Indian fiscal quarters (FYyyQn)."
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-10-20",
+      "summary": "Qualitative factors split into exposure and quarterly reading, mirroring continuous factors. Factor gains rise_means (what a rise in the factor is). FactorSensitivitySnapshot for a qualitative factor records exposure only: impact_direction (effect on the company when the factor rises; positive, negative or neutral) and exposure_strength (low, medium, high, critical); qualitative_impact is no longer authored on sensitivities. FactorOutlookSnapshot records how the factor plays out in the quarter as expected_qualitative_move (new enum qualitative_move: strong_fall, fall, flat, rise, strong_rise), replacing expected_qualitative; qualitative outlooks can be shared across companies. The quarter's qualitative impact is derived: direction (+1/0/-1) x move score (-2..+2), labelled on the qualitative_impact scale. FactorActualSnapshot gains actual_qualitative_move, predicted_qualitative_impact and realised_qualitative_impact."
     }
   ],
   "design_choices": {
@@ -218,6 +223,13 @@
       "neutral",
       "positive",
       "very_positive"
+    ],
+    "qualitative_move": [
+      "strong_fall",
+      "fall",
+      "flat",
+      "rise",
+      "strong_rise"
     ],
     "impact_basis": [
       "elasticity_pct_per_1pct",
@@ -1724,6 +1736,7 @@
       ],
       "optional_properties": [
         "description",
+        "rise_means",
         "aliases",
         "parent_factor_id",
         "measurement_source",
@@ -1769,7 +1782,7 @@
         "event_magnitude",
         "event_ebitda_margin_pct",
         "execution_profile",
-        "qualitative_impact",
+        "exposure_strength",
         "impact_direction",
         "lag_quarters",
         "include_in_aggregate",
@@ -1810,7 +1823,7 @@
         "entity_id",
         "expected_move_pct",
         "probability",
-        "expected_qualitative",
+        "expected_qualitative_move",
         "baseline_value",
         "baseline_unit",
         "user_override_note",
@@ -1890,6 +1903,9 @@
         "realised_revenue_impact_pct",
         "predicted_ebitda_impact_pct",
         "realised_ebitda_impact_pct",
+        "actual_qualitative_move",
+        "predicted_qualitative_impact",
+        "realised_qualitative_impact",
         "error_note",
         "recalibration_flag",
         "evidence_document_ids"

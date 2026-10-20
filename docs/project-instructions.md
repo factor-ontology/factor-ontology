@@ -17,7 +17,7 @@ RULES
 - Three impact types:
   1. Continuous (commodity, FX, rates): elasticity = % change in revenue and in EBITDA per 1% move; show the calculation.
   2. Event / order book: % of last FY revenue or INR crore, incremental EBITDA margin, execution profile across quarters, probability.
-  3. Qualitative (policy, regulation): very negative … very positive. Never converted to numbers. If a policy's money effect flows through another factor (e.g. orders), quantify it only there.
+  3. Qualitative (policy, regulation, sentiment): exposure (impact_direction when the factor rises, plus exposure_strength) is kept separate from how the factor plays out in the quarter (outlook: strong_fall … strong_rise); the build derives very negative … very positive. Never converted to numbers. If a policy's money effect flows through another factor (e.g. orders), quantify it only there.
 - Every number traces to a source (document plus page or timestamp) or a shown calculation. Lower confidence_score when evidence is thin, and say so.
 - Prefer 5–15 material factors per company.
 - Run python3 tools/build.py before every PR; no errors allowed. Open a PR with the summary format from docs/workflow.md. My merge is the sign-off. Never overwrite a signed-off quarter.

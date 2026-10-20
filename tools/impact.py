@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from common import QUALITATIVE_SCORE, parse_date, quarter_bounds
+from common import QUALITATIVE_SCORE, parse_date, qualitative_impact, quarter_bounds
 
 OUTLOOK_PRECEDENCE = ["company_override", "company", "shared_override", "shared"]
 
@@ -34,6 +34,9 @@ class Contribution:
     revenue_impact_pct: float | None = None
     ebitda_impact_pct: float | None = None
     qualitative_impact: str | None = None
+    impact_direction: str | None = None
+    exposure_strength: str | None = None
+    qualitative_move: str | None = None
     expected_move_pct: float | None = None
     probability: float | None = None
     execution_fraction: float | None = None
@@ -85,7 +88,14 @@ def contribution(sens: dict, outlook: dict | None, base: FinancialBase) -> Contr
 
     ftype = sens["factor_type"]
     if ftype == "qualitative":
-        c.qualitative_impact = sens.get("qualitative_impact")
+        # exposure (sensitivity) x how the factor plays out this quarter (outlook) -> derived label
+        c.impact_direction = sens.get("impact_direction")
+        c.exposure_strength = sens.get("exposure_strength")
+        c.qualitative_move = outlook.get("expected_qualitative_move") if outlook else None
+        if c.qualitative_move is None:
+            c.notes.append("no expected_qualitative_move outlook; impact not assessed")
+            return c
+        c.qualitative_impact = qualitative_impact(c.impact_direction, c.qualitative_move)
         return c
 
     if ftype == "continuous":

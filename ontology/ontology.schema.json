@@ -252,6 +252,7 @@
         "factor_category",
         "factor_status",
         "qualitative_impact",
+        "qualitative_move",
         "impact_basis",
         "outlook_source",
         "change_classification",
@@ -360,6 +361,14 @@
           "uniqueItems": true
         },
         "qualitative_impact": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "qualitative_move": {
           "type": "array",
           "items": {
             "type": "string"
