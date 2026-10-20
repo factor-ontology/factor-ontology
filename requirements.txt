@@ -1,0 +1,2 @@
+jsonschema>=4.20
+duckdb>=1.0

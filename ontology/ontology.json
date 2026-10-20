@@ -1,0 +1,4038 @@
+{
+  "ontology_id": "investment_ecosystem_ontology",
+  "version": "0.3.0",
+  "generated_on": "2026-10-18",
+  "description": "Graph-database-agnostic ontology library for investment ecosystem analysis, with a factor-impact layer linking factors to company revenue and EBITDA by quarter.",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-07-27",
+      "summary": "Initial universal ontology covering entities, segments, inputs, outputs, geographies, regimes, shocks, and metrics."
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-07-27",
+      "summary": "Add valuation, ownership, executives, analyst estimates, guidance, ESG, carbon, headcount, IP, credit ratings, auditors, hedges, related-party, succession, and event linkage. Add enums for period_type, impact_channel, ownership_type, entity_type. Split market sentiment out of HAS_PROFILE into HAS_SENTIMENT. Flag symmetric edges."
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-10-18",
+      "summary": "Add factor-impact layer: Factor registry node, FactorSensitivitySnapshot, FactorOutlookSnapshot, AggregateImpactSnapshot, FactorActualSnapshot, SourceDocument and InvestmentUniverse nodes; REPRESENTS, CHILD_OF_FACTOR, SENSITIVE_TO, IN_UNIVERSE, HAS_FACTOR_SENSITIVITY, MEASURES_FACTOR, HAS_FACTOR_OUTLOOK, HAS_AGGREGATE_IMPACT, HAS_FACTOR_ACTUAL and EVIDENCED_BY edges; enums for factor_type, factor_category, factor_status, qualitative_impact, impact_basis, outlook_source, change_classification, universe_status and review_status. Three impact types: continuous (elasticity), event (magnitude x execution x probability), qualitative (5-point scale, never summed with numeric impact). Indian fiscal quarters (FYyyQn)."
+    }
+  ],
+  "design_choices": {
+    "deliverables": [
+      "markdown_specification",
+      "readable_json_catalog",
+      "json_schema_validation",
+      "instance_validator",
+      "duckdb_build"
+    ],
+    "scope": "full_investment_ecosystem",
+    "machine_readable_format": "json",
+    "graph_platform_strategy": "agnostic_first_with_neo4j_mapping_notes",
+    "include_sample_company_instances": false
+  },
+  "provenance_policy": {
+    "required_on": [
+      "node_types",
+      "edge_types",
+      "snapshot_node_types"
+    ],
+    "required_fields": [
+      "source_name",
+      "source_url",
+      "as_of_date",
+      "confidence_score"
+    ],
+    "confidence_score_range": {
+      "minimum": 0.0,
+      "maximum": 1.0
+    }
+  },
+  "temporal_model": {
+    "default_strategy": "hybrid",
+    "relationship_strategy": "dated_edges",
+    "metric_profile_strategy": "historical_snapshot_nodes",
+    "supported_snapshot_frequencies": [
+      "annual",
+      "quarterly",
+      "monthly",
+      "event_driven"
+    ],
+    "dated_edge_required_fields": [
+      "from_date",
+      "to_date",
+      "relationship_status",
+      "relationship_strength"
+    ]
+  },
+  "identifier_policy": {
+    "corporate_entity_required": [
+      "entity_id",
+      "legal_name",
+      "jurisdiction_iso"
+    ],
+    "corporate_entity_optional": [
+      "company_website",
+      "ticker",
+      "exchange",
+      "isin",
+      "cusip",
+      "lei"
+    ]
+  },
+  "classification_policy": {
+    "canonical_strategy": "custom_taxonomy_first",
+    "optional_external_classifications": [
+      "gics_code",
+      "naics_code",
+      "sic_code",
+      "nace_code",
+      "isic_code"
+    ]
+  },
+  "enumerations": {
+    "temporal_strategy": [
+      "stable_node",
+      "reference_node",
+      "snapshot_node",
+      "event_node",
+      "dated_edge",
+      "instant_edge",
+      "atemporal_edge"
+    ],
+    "snapshot_frequency": [
+      "annual",
+      "quarterly",
+      "monthly",
+      "event_driven"
+    ],
+    "relationship_status": [
+      "active",
+      "inactive",
+      "planned",
+      "rumored",
+      "terminated",
+      "unknown"
+    ],
+    "relationship_strength": [
+      "low",
+      "medium",
+      "high",
+      "critical",
+      "unknown"
+    ],
+    "reported_or_estimated": [
+      "reported",
+      "estimated",
+      "derived",
+      "unknown"
+    ],
+    "impact_direction": [
+      "positive",
+      "negative",
+      "mixed",
+      "neutral",
+      "unknown"
+    ],
+    "period_type": [
+      "fiscal_year",
+      "fiscal_quarter",
+      "fiscal_month",
+      "calendar_year",
+      "calendar_quarter",
+      "calendar_month",
+      "ttm",
+      "ltm",
+      "ytd",
+      "event"
+    ],
+    "impact_channel": [
+      "revenue",
+      "cost",
+      "supply",
+      "demand",
+      "logistics",
+      "regulation",
+      "financing",
+      "fx",
+      "sentiment",
+      "reputation",
+      "operations",
+      "technology"
+    ],
+    "ownership_type": [
+      "controlling",
+      "majority",
+      "minority",
+      "strategic",
+      "institutional",
+      "insider",
+      "sovereign",
+      "retail",
+      "employee_stock",
+      "creditor"
+    ],
+    "entity_type": [
+      "public_company",
+      "private_company",
+      "subsidiary",
+      "joint_venture",
+      "state_owned_enterprise",
+      "nonprofit",
+      "government_agency",
+      "special_purpose_vehicle",
+      "fund"
+    ],
+    "factor_type": [
+      "continuous",
+      "event",
+      "qualitative"
+    ],
+    "factor_category": [
+      "macro",
+      "commodity",
+      "currency",
+      "interest_rate",
+      "customer_demand",
+      "order_book",
+      "capacity",
+      "pricing",
+      "cost",
+      "policy_regulation",
+      "competition",
+      "technology",
+      "geopolitical",
+      "company_specific"
+    ],
+    "factor_status": [
+      "proposed",
+      "active",
+      "retired",
+      "rejected"
+    ],
+    "qualitative_impact": [
+      "very_negative",
+      "negative",
+      "neutral",
+      "positive",
+      "very_positive"
+    ],
+    "impact_basis": [
+      "elasticity_pct_per_1pct",
+      "pct_of_last_fy_revenue",
+      "inr_crore",
+      "qualitative_scale"
+    ],
+    "outlook_source": [
+      "inferred",
+      "management_guidance",
+      "consensus",
+      "user_override"
+    ],
+    "change_classification": [
+      "new",
+      "unchanged",
+      "reweighted",
+      "retired"
+    ],
+    "universe_status": [
+      "invested",
+      "watchlist",
+      "exited"
+    ],
+    "review_status": [
+      "draft",
+      "approved",
+      "overridden"
+    ],
+    "document_type": [
+      "concall_transcript",
+      "investor_presentation",
+      "quarterly_results",
+      "annual_report",
+      "business_model_note",
+      "broker_report",
+      "news",
+      "other"
+    ]
+  },
+  "common_property_groups": {
+    "node_identity": [
+      "id"
+    ],
+    "provenance": [
+      "source_name",
+      "source_url",
+      "as_of_date",
+      "confidence_score"
+    ],
+    "dated_edge": [
+      "from_date",
+      "to_date",
+      "relationship_status",
+      "relationship_strength"
+    ],
+    "period_snapshot": [
+      "period_type",
+      "fiscal_year",
+      "fiscal_quarter",
+      "period_start_date",
+      "period_end_date",
+      "snapshot_frequency"
+    ],
+    "taxonomy_mapping": [
+      "custom_taxonomy_id",
+      "gics_code",
+      "naics_code",
+      "sic_code",
+      "nace_code",
+      "isic_code"
+    ],
+    "monetary_metric": [
+      "currency_iso",
+      "reported_or_estimated"
+    ],
+    "revenue_edge_metric": [
+      "percent_of_total_corporate_revenue",
+      "year_over_year_growth_rate",
+      "currency_iso",
+      "reported_or_estimated"
+    ],
+    "supply_dependency_metric": [
+      "criticality",
+      "switching_cost",
+      "supplier_tier",
+      "volume_share",
+      "contract_type",
+      "contract_expiry_date"
+    ],
+    "valuation_metric": [
+      "market_cap",
+      "enterprise_value",
+      "price_to_earnings",
+      "ev_to_ebitda",
+      "price_to_book",
+      "price_to_sales",
+      "dividend_yield",
+      "currency_iso"
+    ],
+    "ownership_metric": [
+      "ownership_percent",
+      "voting_rights_percent",
+      "shares_held",
+      "ownership_type",
+      "reported_or_estimated"
+    ],
+    "estimate_metric": [
+      "consensus_revenue",
+      "consensus_eps",
+      "estimate_count",
+      "estimate_high",
+      "estimate_low",
+      "currency_iso"
+    ],
+    "guidance_metric": [
+      "guidance_low",
+      "guidance_high",
+      "guidance_metric_name",
+      "currency_iso",
+      "reaffirmed_flag"
+    ],
+    "esg_metric": [
+      "environmental_score",
+      "social_score",
+      "governance_score",
+      "composite_esg_score",
+      "rating_scale"
+    ],
+    "carbon_emissions_metric": [
+      "scope_1_tco2e",
+      "scope_2_tco2e",
+      "scope_3_tco2e",
+      "carbon_intensity",
+      "target_year",
+      "target_reduction_percent"
+    ],
+    "fiscal_quarter": [
+      "fiscal_quarter_label",
+      "period_start_date",
+      "period_end_date"
+    ],
+    "continuous_impact": [
+      "revenue_elasticity",
+      "ebitda_elasticity"
+    ],
+    "event_impact": [
+      "event_magnitude",
+      "event_ebitda_margin_pct",
+      "execution_profile"
+    ],
+    "qualitative_impact": [
+      "qualitative_impact"
+    ]
+  },
+  "node_types": [
+    {
+      "type": "CorporateEntity",
+      "category": "entity",
+      "temporal_strategy": "stable_node",
+      "description": "Legal entity, listed company, private company, subsidiary, JV, or state-owned company.",
+      "required_properties": [
+        "id",
+        "entity_id",
+        "legal_name",
+        "jurisdiction_iso",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "company_website",
+        "ticker",
+        "exchange",
+        "isin",
+        "cusip",
+        "lei",
+        "short_name",
+        "entity_type",
+        "country_of_risk_iso",
+        "fiscal_year_end_month"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CorporateFinancialProfileSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Company-level financial profile by period.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "currency_iso",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "fiscal_year",
+        "fiscal_quarter",
+        "revenue",
+        "gross_profit",
+        "ebitda",
+        "ebit",
+        "net_income",
+        "free_cash_flow",
+        "capex",
+        "cash",
+        "total_debt",
+        "roic",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OperationalFacility",
+      "category": "asset",
+      "temporal_strategy": "stable_node",
+      "description": "Factory, plant, mine, refinery, warehouse, data center, port terminal, R&D center, or sales office.",
+      "required_properties": [
+        "id",
+        "facility_name",
+        "facility_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "capacity",
+        "capacity_unit",
+        "commissioned_date",
+        "status",
+        "latitude",
+        "longitude",
+        "address",
+        "operator_name"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Sector",
+      "category": "taxonomy",
+      "temporal_strategy": "reference_node",
+      "description": "Custom sector classification with optional external taxonomy codes.",
+      "required_properties": [
+        "id",
+        "sector_name",
+        "custom_taxonomy_id",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "gics_code",
+        "naics_code",
+        "sic_code",
+        "nace_code",
+        "isic_code",
+        "parent_sector_id"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Industry",
+      "category": "taxonomy",
+      "temporal_strategy": "reference_node",
+      "description": "Custom industry or subindustry classification.",
+      "required_properties": [
+        "id",
+        "industry_name",
+        "custom_taxonomy_id",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "gics_code",
+        "naics_code",
+        "sic_code",
+        "nace_code",
+        "isic_code",
+        "parent_industry_id"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "RevenueSegment",
+      "category": "business_model",
+      "temporal_strategy": "stable_node",
+      "description": "Reportable revenue segment or management-defined business line.",
+      "required_properties": [
+        "id",
+        "segment_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "segment_description",
+        "segment_level",
+        "reported_segment_flag",
+        "parent_segment_id"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "RevenueSegmentShareSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Revenue share and growth of a segment for a period.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "percent_of_total_corporate_revenue",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "fiscal_year",
+        "fiscal_quarter",
+        "year_over_year_growth_rate",
+        "sequential_growth_rate",
+        "revenue",
+        "currency_iso",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SegmentPerformanceProfileSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Segment revenue, margin, growth, capital intensity, and profitability.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "revenue",
+        "gross_margin",
+        "operating_margin",
+        "ebitda_margin",
+        "capex",
+        "backlog",
+        "volume",
+        "currency_iso",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Market",
+      "category": "market",
+      "temporal_strategy": "stable_node",
+      "description": "Addressable market or demand pool.",
+      "required_properties": [
+        "id",
+        "market_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "market_scope",
+        "tam",
+        "sam",
+        "som",
+        "currency_iso",
+        "geographic_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "MarketShareSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Market share for a company, product, or segment by period.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "market_share_percent",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "rank",
+        "market_size",
+        "share_change_bps",
+        "currency_iso",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "InputRawMaterial",
+      "category": "input",
+      "temporal_strategy": "stable_node",
+      "description": "Physical input material consumed in operations.",
+      "required_properties": [
+        "id",
+        "material_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "grade",
+        "unit",
+        "benchmark_name",
+        "substitutability"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "InputCommodity",
+      "category": "input",
+      "temporal_strategy": "stable_node",
+      "description": "Exchange-traded or benchmarked input commodity.",
+      "required_properties": [
+        "id",
+        "commodity_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "ticker",
+        "exchange",
+        "benchmark_name",
+        "unit",
+        "grade"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "InputTechnologyProduct",
+      "category": "input",
+      "temporal_strategy": "stable_node",
+      "description": "Technology product, component, software, semiconductor, or IP input.",
+      "required_properties": [
+        "id",
+        "technology_product_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "vendor",
+        "version",
+        "standard",
+        "license_model",
+        "criticality"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "NaturalResource",
+      "category": "input",
+      "temporal_strategy": "stable_node",
+      "description": "Land, water, mineral reserve, spectrum, energy access, or resource right.",
+      "required_properties": [
+        "id",
+        "resource_name",
+        "resource_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "reserve_size",
+        "reserve_unit",
+        "license_id",
+        "depletion_risk"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ProductSegment",
+      "category": "output",
+      "temporal_strategy": "stable_node",
+      "description": "Product family, service line, platform, or commercial offering category.",
+      "required_properties": [
+        "id",
+        "product_segment_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "product_lifecycle_stage",
+        "pricing_model",
+        "customer_type",
+        "parent_product_segment_id"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OutputCommodity",
+      "category": "output",
+      "temporal_strategy": "stable_node",
+      "description": "Commodity output sold by a company or segment.",
+      "required_properties": [
+        "id",
+        "commodity_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "benchmark_name",
+        "unit",
+        "grade",
+        "exchange"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OutputProductSegment",
+      "category": "output",
+      "temporal_strategy": "stable_node",
+      "description": "Finished or semi-finished product or service output segment.",
+      "required_properties": [
+        "id",
+        "output_product_segment_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "pricing_model",
+        "unit",
+        "lifecycle_stage",
+        "substitutability"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OutputTechnologyProduct",
+      "category": "output",
+      "temporal_strategy": "stable_node",
+      "description": "Technology output product, platform, model, chip, software, API, or IP.",
+      "required_properties": [
+        "id",
+        "technology_product_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "version",
+        "standard",
+        "license_model",
+        "deployment_model",
+        "ecosystem_lock_in"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "GeographicRegion",
+      "category": "geography",
+      "temporal_strategy": "reference_node",
+      "description": "Country, state, city, trade bloc, basin, route, or demand region.",
+      "required_properties": [
+        "id",
+        "region_name",
+        "region_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "jurisdiction_iso",
+        "parent_region_id",
+        "latitude",
+        "longitude"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "GeographicChokePoint",
+      "category": "geography",
+      "temporal_strategy": "stable_node",
+      "description": "Strait, canal, port cluster, border crossing, grid node, pipeline, or logistics bottleneck.",
+      "required_properties": [
+        "id",
+        "choke_point_name",
+        "choke_point_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "capacity",
+        "capacity_unit",
+        "risk_level",
+        "latitude",
+        "longitude"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ManufacturingLocation",
+      "category": "geography",
+      "temporal_strategy": "stable_node",
+      "description": "Manufacturing geography used for production footprint analysis.",
+      "required_properties": [
+        "id",
+        "location_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "jurisdiction_iso",
+        "region_type",
+        "labor_cost_regime",
+        "energy_cost_regime"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SalesLocation",
+      "category": "geography",
+      "temporal_strategy": "stable_node",
+      "description": "Sales or demand geography.",
+      "required_properties": [
+        "id",
+        "location_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "jurisdiction_iso",
+        "region_type",
+        "customer_density",
+        "channel_intensity"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Jurisdiction",
+      "category": "geography",
+      "temporal_strategy": "reference_node",
+      "description": "Legal or regulatory jurisdiction identified by ISO country code.",
+      "required_properties": [
+        "id",
+        "jurisdiction_iso",
+        "jurisdiction_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "currency_iso",
+        "region_group",
+        "legal_system"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ExogenousShock",
+      "category": "event",
+      "temporal_strategy": "event_node",
+      "description": "External shock such as war, pandemic, tariff, strike, weather, regulation, cyber incident, or commodity spike.",
+      "required_properties": [
+        "id",
+        "shock_name",
+        "shock_type",
+        "event_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "end_date",
+        "severity",
+        "geographic_scope",
+        "impact_channel"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "EcosystemEvent",
+      "category": "event",
+      "temporal_strategy": "event_node",
+      "description": "Company or ecosystem event such as M&A, launch, shutdown, contract award, capacity expansion, recall, or lawsuit.",
+      "required_properties": [
+        "id",
+        "event_name",
+        "event_type",
+        "event_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "end_date",
+        "announcement_date",
+        "event_status",
+        "event_magnitude"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "EntityStatusSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Operating, listed, bankrupt, delisted, acquired, suspended, sanctioned, or under review status.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "entity_status",
+        "effective_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "listing_status",
+        "sanctions_status",
+        "restructuring_status",
+        "status_reason"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "MacroRegimeSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Inflation, rate, FX, liquidity, cycle, policy, or macro demand regime.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "regime_name",
+        "period_start_date",
+        "period_end_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "inflation_regime",
+        "rate_regime",
+        "fx_regime",
+        "liquidity_regime",
+        "cycle_phase",
+        "policy_stance"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "MarketSentimentRegimeSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Investor sentiment, valuation, positioning, or narrative regime.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "sentiment_label",
+        "period_start_date",
+        "period_end_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "valuation_regime",
+        "positioning_regime",
+        "narrative",
+        "sentiment_score"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "GrowthEngineMetricSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Growth driver metrics such as volume, pricing, retention, utilization, backlog, TAM, order book, or adoption.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "metric_name",
+        "metric_value",
+        "period_start_date",
+        "period_end_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "metric_unit",
+        "growth_rate",
+        "driver_category",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "UnitEconomicsSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "ASP, COGS, gross margin, contribution margin, CAC, LTV, payback, yield, or utilization.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "metric_name",
+        "metric_value",
+        "period_start_date",
+        "period_end_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "metric_unit",
+        "currency_iso",
+        "reported_or_estimated",
+        "calculation_method"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "RegulatoryRegime",
+      "category": "regime",
+      "temporal_strategy": "stable_node",
+      "description": "Regulatory framework affecting a sector, geography, product, or company.",
+      "required_properties": [
+        "id",
+        "regime_name",
+        "regime_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "effective_date",
+        "expiry_date",
+        "jurisdiction_iso",
+        "regulator_name"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "TechnologyStandard",
+      "category": "technology",
+      "temporal_strategy": "stable_node",
+      "description": "Standard, protocol, architecture, process node, chemistry, or technical requirement.",
+      "required_properties": [
+        "id",
+        "standard_name",
+        "standard_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "version",
+        "governing_body",
+        "maturity_stage"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CustomerSegment",
+      "category": "market",
+      "temporal_strategy": "stable_node",
+      "description": "Customer group, buyer type, end-market, demographic, enterprise vertical, or channel.",
+      "required_properties": [
+        "id",
+        "customer_segment_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "customer_type",
+        "price_sensitivity",
+        "demand_elasticity"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SupplierCategory",
+      "category": "supply_chain",
+      "temporal_strategy": "stable_node",
+      "description": "Supplier tier or category such as foundry, OEM, distributor, mine, logistics provider, or cloud provider.",
+      "required_properties": [
+        "id",
+        "supplier_category_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "supplier_tier",
+        "criticality",
+        "substitutability"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "DistributionChannel",
+      "category": "go_to_market",
+      "temporal_strategy": "stable_node",
+      "description": "Dealer, direct sales, marketplace, distributor, app store, ecommerce, or broker channel.",
+      "required_properties": [
+        "id",
+        "channel_name",
+        "channel_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "margin_profile",
+        "customer_ownership",
+        "channel_conflict_risk"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CapitalProvider",
+      "category": "financing",
+      "temporal_strategy": "stable_node",
+      "description": "Bank, bondholder, sovereign fund, PE sponsor, VC, government lender, or strategic investor.",
+      "required_properties": [
+        "id",
+        "capital_provider_name",
+        "provider_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "jurisdiction_iso",
+        "rating",
+        "relationship_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "RiskFactor",
+      "category": "risk",
+      "temporal_strategy": "stable_node",
+      "description": "Structural risk such as concentration, leverage, cyclicality, regulation, climate, FX, litigation, or technology substitution.",
+      "required_properties": [
+        "id",
+        "risk_name",
+        "risk_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "severity",
+        "probability",
+        "time_horizon"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Catalyst",
+      "category": "investment",
+      "temporal_strategy": "event_node",
+      "description": "Investment-relevant catalyst such as spin-off, buyback, rate cut, approval, index inclusion, product cycle, or earnings inflection.",
+      "required_properties": [
+        "id",
+        "catalyst_name",
+        "catalyst_type",
+        "event_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "expected_direction",
+        "expected_magnitude",
+        "time_horizon",
+        "probability"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ExecutiveOfficer",
+      "category": "people",
+      "temporal_strategy": "stable_node",
+      "description": "Key executive, board member, founder, or named officer relevant to investment analysis.",
+      "required_properties": [
+        "id",
+        "person_name",
+        "role_title",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "nationality_iso",
+        "tenure_start_date",
+        "tenure_end_date",
+        "compensation_currency_iso",
+        "compensation_amount",
+        "prior_affiliations"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Shareholder",
+      "category": "ownership",
+      "temporal_strategy": "stable_node",
+      "description": "Institutional, insider, sovereign, retail, employee, or strategic shareholder entity.",
+      "required_properties": [
+        "id",
+        "shareholder_name",
+        "shareholder_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "jurisdiction_iso",
+        "aum",
+        "aum_currency_iso",
+        "investment_style"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "IntellectualProperty",
+      "category": "asset",
+      "temporal_strategy": "stable_node",
+      "description": "Patent, trademark, copyright, trade secret, or IP asset owned or licensed.",
+      "required_properties": [
+        "id",
+        "ip_name",
+        "ip_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "registration_number",
+        "jurisdiction_iso",
+        "filing_date",
+        "grant_date",
+        "expiry_date",
+        "citation_count"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Auditor",
+      "category": "governance",
+      "temporal_strategy": "stable_node",
+      "description": "External audit firm engaged by the company.",
+      "required_properties": [
+        "id",
+        "auditor_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "jurisdiction_iso",
+        "auditor_tier",
+        "pcaob_registered"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "RatingAgency",
+      "category": "governance",
+      "temporal_strategy": "stable_node",
+      "description": "Credit rating agency issuing credit or issuer ratings.",
+      "required_properties": [
+        "id",
+        "agency_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "jurisdiction_iso",
+        "regulatory_registration"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HedgingInstrument",
+      "category": "financing",
+      "temporal_strategy": "stable_node",
+      "description": "Derivative, forward, swap, option, or insurance-like instrument used for risk hedging.",
+      "required_properties": [
+        "id",
+        "instrument_name",
+        "instrument_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "notional_amount",
+        "notional_currency_iso",
+        "reference_asset",
+        "strike_price",
+        "maturity_date",
+        "counterparty"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ValuationSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Market valuation snapshot including market cap, enterprise value, and standard multiples.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "currency_iso",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "market_cap",
+        "enterprise_value",
+        "price_to_earnings",
+        "ev_to_ebitda",
+        "price_to_book",
+        "price_to_sales",
+        "dividend_yield",
+        "share_price",
+        "shares_outstanding",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OwnershipStakeSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Ownership stake held by a shareholder in a corporate entity at a point in time.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "ownership_percent",
+        "ownership_type",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "voting_rights_percent",
+        "shares_held",
+        "share_class",
+        "filing_type",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "AnalystEstimateSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Sell-side or consensus analyst estimates for revenue, EPS, and other KPIs.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "currency_iso",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "consensus_revenue",
+        "consensus_eps",
+        "consensus_ebitda",
+        "estimate_count",
+        "estimate_high",
+        "estimate_low",
+        "estimate_std_dev",
+        "target_price",
+        "recommendation_summary"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ManagementGuidanceSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Management-issued forward guidance for revenue, margin, capex, or KPI targets.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "guidance_metric_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "guidance_low",
+        "guidance_high",
+        "currency_iso",
+        "reaffirmed_flag",
+        "raised_flag",
+        "lowered_flag",
+        "guidance_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ESGProfileSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Environmental, social, and governance profile scores from a rating provider.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "rating_scale",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "environmental_score",
+        "social_score",
+        "governance_score",
+        "composite_esg_score",
+        "controversy_level",
+        "rating_provider"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CarbonEmissionsSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Reported or estimated greenhouse gas emissions and targets.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "scope_1_tco2e",
+        "scope_2_tco2e",
+        "scope_3_tco2e",
+        "carbon_intensity",
+        "target_year",
+        "target_reduction_percent",
+        "assurance_level",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "EmployeeHeadcountSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Headcount and workforce productivity metrics by period.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "total_headcount",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "revenue_per_employee",
+        "attrition_rate",
+        "engineering_headcount",
+        "geography_scope",
+        "currency_iso",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CreditRatingSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Issuer or instrument credit rating snapshot from a rating agency.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "period_start_date",
+        "period_end_date",
+        "rating_value",
+        "rating_scale",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "rating_outlook",
+        "watch_status",
+        "rating_type",
+        "issuer_or_instrument"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "Factor",
+      "category": "factor",
+      "temporal_strategy": "stable_node",
+      "description": "Shared, growing registry entry for a driver of company revenue or profitability (macro, commodity, FX, customer demand, order book, capacity, pricing, policy, etc.). Never deleted, only retired.",
+      "required_properties": [
+        "id",
+        "factor_id",
+        "factor_name",
+        "factor_category",
+        "factor_type",
+        "unit",
+        "status",
+        "first_seen_quarter",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "description",
+        "aliases",
+        "parent_factor_id",
+        "measurement_source",
+        "retired_quarter",
+        "approved_by",
+        "approved_date",
+        "notes"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "FactorSensitivitySnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "How strongly one factor drives one company's revenue and EBITDA in one fiscal quarter. Continuous factors use elasticities; event factors use magnitude, incremental margin and an execution profile; qualitative factors use the 5-point scale.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "fiscal_quarter_label",
+        "period_start_date",
+        "period_end_date",
+        "entity_id",
+        "factor_id",
+        "factor_type",
+        "impact_basis",
+        "change_classification",
+        "review_status",
+        "rationale",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "revenue_elasticity",
+        "ebitda_elasticity",
+        "event_magnitude",
+        "event_ebitda_margin_pct",
+        "execution_profile",
+        "qualitative_impact",
+        "impact_direction",
+        "lag_quarters",
+        "include_in_aggregate",
+        "calculation",
+        "evidence_document_ids",
+        "evidence_locator",
+        "previous_value_note",
+        "reviewer_note"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "FactorOutlookSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Expected move of a factor in a fiscal quarter. Shared factors (entity_id null) have one outlook used by every exposed company; company-specific factors carry entity_id. Continuous: expected_move_pct. Event: probability.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "fiscal_quarter_label",
+        "period_start_date",
+        "period_end_date",
+        "factor_id",
+        "outlook_source",
+        "rationale",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "entity_id",
+        "expected_move_pct",
+        "probability",
+        "expected_qualitative",
+        "baseline_value",
+        "baseline_unit",
+        "user_override_note",
+        "evidence_document_ids"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "AggregateImpactSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "Derived net expected impact for one company in one fiscal quarter: numeric revenue and EBITDA impact (% of the quarterly base, last FY / 4) summed over continuous and event factors, plus a separate qualitative tally.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "fiscal_quarter_label",
+        "period_start_date",
+        "period_end_date",
+        "entity_id",
+        "net_revenue_impact_pct",
+        "net_ebitda_impact_pct",
+        "qualitative_tally",
+        "numeric_factor_count",
+        "reported_or_estimated",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "qualitative_net_label",
+        "top_positive_factor_id",
+        "top_negative_factor_id",
+        "base_quarterly_revenue_inr_cr",
+        "base_quarterly_ebitda_inr_cr",
+        "contributions",
+        "computed_on",
+        "warnings"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "FactorActualSnapshot",
+      "category": "snapshot",
+      "temporal_strategy": "snapshot_node",
+      "default_frequencies": [
+        "annual",
+        "quarterly",
+        "monthly",
+        "event_driven"
+      ],
+      "description": "After results: what the factor actually did versus the prediction, used to recalibrate sensitivities.",
+      "required_properties": [
+        "id",
+        "snapshot_frequency",
+        "fiscal_quarter_label",
+        "period_start_date",
+        "period_end_date",
+        "entity_id",
+        "factor_id",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "actual_move_pct",
+        "event_realised_flag",
+        "event_realised_fraction",
+        "predicted_revenue_impact_pct",
+        "realised_revenue_impact_pct",
+        "predicted_ebitda_impact_pct",
+        "realised_ebitda_impact_pct",
+        "error_note",
+        "recalibration_flag",
+        "evidence_document_ids"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SourceDocument",
+      "category": "provenance",
+      "temporal_strategy": "stable_node",
+      "description": "A document processed into the graph (concall, presentation, results, report). Logged once by fingerprint so it is never re-uploaded or re-processed.",
+      "required_properties": [
+        "id",
+        "document_id",
+        "entity_id",
+        "document_type",
+        "document_date",
+        "file_name",
+        "sha256",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "fiscal_quarter_label",
+        "pages",
+        "processed_on",
+        "extracted_summary",
+        "storage_location"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "InvestmentUniverse",
+      "category": "investment",
+      "temporal_strategy": "stable_node",
+      "description": "The set of companies tracked (invested and watchlist).",
+      "required_properties": [
+        "id",
+        "universe_id",
+        "universe_name",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "owner",
+        "base_currency_iso",
+        "notes"
+      ],
+      "provenance_required": true
+    }
+  ],
+  "edge_types": [
+    {
+      "type": "HAS_PROFILE",
+      "category": "profile",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "CorporateFinancialProfileSnapshot",
+        "EntityStatusSnapshot",
+        "GrowthEngineMetricSnapshot",
+        "UnitEconomicsSnapshot"
+      ],
+      "description": "Connects an entity to entity-owned snapshots covering financials, status, growth, and unit economics.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "profile_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CLASSIFIED_AS",
+      "category": "taxonomy",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment"
+      ],
+      "to": [
+        "Sector",
+        "Industry"
+      ],
+      "description": "Assigns custom and optional external classification over time.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "classification_system",
+        "classification_confidence"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_REVENUE_SEGMENT",
+      "category": "business_model",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "RevenueSegment"
+      ],
+      "description": "Links company to reportable segment.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "segment_reporting_level"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "GENERATES_REVENUE_FROM",
+      "category": "revenue",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment"
+      ],
+      "to": [
+        "OutputProductSegment",
+        "OutputCommodity",
+        "OutputTechnologyProduct",
+        "ProductSegment"
+      ],
+      "description": "Captures revenue generation from products, commodities, or technology products.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "percent_of_total_corporate_revenue",
+        "year_over_year_growth_rate",
+        "currency_iso",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_REVENUE_SHARE_SNAPSHOT",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "RevenueSegment"
+      ],
+      "to": [
+        "RevenueSegmentShareSnapshot"
+      ],
+      "description": "Links segment to period revenue-share snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "snapshot_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_SEGMENT_PERFORMANCE",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "RevenueSegment"
+      ],
+      "to": [
+        "SegmentPerformanceProfileSnapshot"
+      ],
+      "description": "Links segment to performance snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "snapshot_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_MARKET_SHARE",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "OutputProductSegment",
+        "OutputCommodity",
+        "OutputTechnologyProduct",
+        "ProductSegment"
+      ],
+      "to": [
+        "MarketShareSnapshot"
+      ],
+      "description": "Links entity or offering to market share snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "market_definition"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "COMPETES_IN_SEGMENT",
+      "category": "competition",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "RevenueSegment",
+        "ProductSegment",
+        "Market"
+      ],
+      "description": "Shows participation in a competitive arena.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "competitive_position",
+        "entry_stage"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "COMPETES_WITH",
+      "category": "competition",
+      "temporal_strategy": "dated_edge",
+      "symmetric": true,
+      "from": [
+        "CorporateEntity",
+        "ProductSegment"
+      ],
+      "to": [
+        "CorporateEntity",
+        "ProductSegment",
+        "Sector"
+      ],
+      "description": "Represents competitive relationship (symmetric).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "competition_intensity",
+        "competition_basis"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SUPPLIES_TO",
+      "category": "supply_chain",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "OutputProductSegment",
+        "OutputCommodity",
+        "OutputTechnologyProduct"
+      ],
+      "to": [
+        "CorporateEntity",
+        "Sector",
+        "Market",
+        "OperationalFacility"
+      ],
+      "description": "Supplier, customer, or sector supply relationship.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "criticality",
+        "volume_share",
+        "contract_type",
+        "contract_expiry_date",
+        "supplier_tier"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "IS_VENDOR_FOR",
+      "category": "supply_chain",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "RevenueSegment"
+      ],
+      "description": "Vendor relationship with scope and criticality.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "vendor_scope",
+        "criticality",
+        "switching_cost"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CONSUMES",
+      "category": "input",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "RevenueSegment"
+      ],
+      "to": [
+        "InputRawMaterial",
+        "InputCommodity",
+        "InputTechnologyProduct"
+      ],
+      "description": "Operational input consumption.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "volume",
+        "volume_unit",
+        "cost_share",
+        "criticality"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CONSUMES_RESOURCE",
+      "category": "input",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility"
+      ],
+      "to": [
+        "NaturalResource"
+      ],
+      "description": "Resource dependency.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "volume",
+        "volume_unit",
+        "depletion_risk",
+        "access_right"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "DEPENDS_ON",
+      "category": "dependency",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "OperationalFacility"
+      ],
+      "to": [
+        "CorporateEntity",
+        "Sector",
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct",
+        "SalesLocation",
+        "ManufacturingLocation",
+        "NaturalResource",
+        "TechnologyStandard",
+        "GeographicChokePoint"
+      ],
+      "description": "Dependency relationship across companies, sectors, products, locations, resources, and technologies.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "criticality",
+        "switching_cost",
+        "substitutability",
+        "dependency_channel"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "DRIVES_UNIT_ECONOMICS",
+      "category": "unit_economics",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "InputRawMaterial",
+        "InputCommodity",
+        "InputTechnologyProduct",
+        "NaturalResource",
+        "OutputProductSegment",
+        "OutputCommodity",
+        "OutputTechnologyProduct",
+        "TechnologyStandard",
+        "GeographicRegion"
+      ],
+      "to": [
+        "UnitEconomicsSnapshot"
+      ],
+      "description": "Connects drivers to unit economics.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "driver_weight",
+        "sensitivity",
+        "impact_direction"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OWNS_FACILITY",
+      "category": "asset_control",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "OperationalFacility"
+      ],
+      "description": "Ownership or lease/control over facility.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "ownership_percent",
+        "ownership_type",
+        "lease_expiry_date"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OPERATES_FACILITY",
+      "category": "asset_control",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "OperationalFacility"
+      ],
+      "description": "Operational control over facility.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "operator_role",
+        "capacity_share"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SUPPLIES_FACILITY",
+      "category": "supply_chain",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility"
+      ],
+      "to": [
+        "OperationalFacility"
+      ],
+      "description": "Facility-level supply relationship.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "input_type",
+        "criticality",
+        "volume_share"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "LOCATED_IN",
+      "category": "geography",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "Market",
+        "GeographicChokePoint",
+        "ManufacturingLocation",
+        "SalesLocation"
+      ],
+      "to": [
+        "GeographicRegion",
+        "Jurisdiction"
+      ],
+      "description": "Geographic location or jurisdiction.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "location_confidence",
+        "location_role"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SELLS_IN",
+      "category": "geography",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct"
+      ],
+      "to": [
+        "SalesLocation",
+        "GeographicRegion",
+        "Market"
+      ],
+      "description": "Sales exposure.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "revenue_share",
+        "channel_intensity"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "MANUFACTURES_IN",
+      "category": "geography",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct"
+      ],
+      "to": [
+        "ManufacturingLocation",
+        "OperationalFacility"
+      ],
+      "description": "Manufacturing exposure.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "capacity_share",
+        "production_role"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ROUTES_THROUGH",
+      "category": "geography",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "ProductSegment",
+        "OutputProductSegment",
+        "InputCommodity",
+        "InputRawMaterial"
+      ],
+      "to": [
+        "GeographicChokePoint"
+      ],
+      "description": "Logistics choke point dependency.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "volume_share",
+        "route_criticality",
+        "alternative_routes"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "EXPOSED_TO_SHOCK",
+      "category": "risk",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "OperationalFacility",
+        "Market",
+        "GeographicRegion"
+      ],
+      "to": [
+        "ExogenousShock"
+      ],
+      "description": "Exposure to a discrete shock.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "impact_direction",
+        "impact_magnitude",
+        "impact_channel",
+        "expected_duration",
+        "lag_days"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "IMPACTS",
+      "category": "impact",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "ExogenousShock",
+        "EcosystemEvent",
+        "MacroRegimeSnapshot"
+      ],
+      "to": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "Market",
+        "GeographicRegion"
+      ],
+      "description": "Impact relationship.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "impact_direction",
+        "impact_magnitude",
+        "impact_channel",
+        "lag_days"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "TRIGGERS",
+      "category": "event_causality",
+      "temporal_strategy": "instant_edge",
+      "from": [
+        "ExogenousShock",
+        "EcosystemEvent",
+        "Catalyst"
+      ],
+      "to": [
+        "EcosystemEvent",
+        "MacroRegimeSnapshot",
+        "MarketSentimentRegimeSnapshot"
+      ],
+      "description": "Event causality.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "causality_confidence",
+        "lag_days"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_STATUS",
+      "category": "status",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "EntityStatusSnapshot"
+      ],
+      "description": "Entity status history.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "status_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SUBJECT_TO_REGIME",
+      "category": "regime",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "Sector",
+        "ProductSegment",
+        "OutputProductSegment",
+        "GeographicRegion"
+      ],
+      "to": [
+        "RegulatoryRegime",
+        "MacroRegimeSnapshot"
+      ],
+      "description": "Regulatory or macro regime exposure.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "exposure_type",
+        "materiality"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "INFLUENCES_SENTIMENT",
+      "category": "sentiment",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "EcosystemEvent",
+        "ExogenousShock",
+        "MacroRegimeSnapshot",
+        "Catalyst",
+        "RiskFactor"
+      ],
+      "to": [
+        "MarketSentimentRegimeSnapshot"
+      ],
+      "description": "Sentiment driver.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "impact_direction",
+        "sentiment_delta",
+        "narrative"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_GROWTH_ENGINE",
+      "category": "growth",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct"
+      ],
+      "to": [
+        "GrowthEngineMetricSnapshot"
+      ],
+      "description": "Growth engine tracking.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "growth_driver_type",
+        "materiality"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "USES_TECHNOLOGY_STANDARD",
+      "category": "technology",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "ProductSegment",
+        "OutputTechnologyProduct"
+      ],
+      "to": [
+        "TechnologyStandard"
+      ],
+      "description": "Technology dependence or compatibility.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "version",
+        "criticality",
+        "migration_risk"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SERVES_CUSTOMER_SEGMENT",
+      "category": "market",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "DistributionChannel"
+      ],
+      "to": [
+        "CustomerSegment"
+      ],
+      "description": "End-customer exposure.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "revenue_share",
+        "customer_concentration"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "DISTRIBUTES_THROUGH",
+      "category": "go_to_market",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct"
+      ],
+      "to": [
+        "DistributionChannel"
+      ],
+      "description": "Go-to-market channel.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "channel_share",
+        "margin_profile"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "FINANCED_BY",
+      "category": "financing",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility"
+      ],
+      "to": [
+        "CapitalProvider"
+      ],
+      "description": "Financing relationship.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "instrument_type",
+        "maturity_date",
+        "interest_rate",
+        "amount",
+        "currency_iso"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_RISK_FACTOR",
+      "category": "risk",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "GeographicRegion"
+      ],
+      "to": [
+        "RiskFactor"
+      ],
+      "description": "Structural risk exposure.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "risk_materiality",
+        "probability",
+        "severity"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_CATALYST",
+      "category": "investment",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "ProductSegment",
+        "Sector"
+      ],
+      "to": [
+        "Catalyst"
+      ],
+      "description": "Investment catalyst linkage.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "expected_direction",
+        "expected_magnitude",
+        "probability"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "PART_OF",
+      "category": "hierarchy",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "RevenueSegment",
+        "ProductSegment",
+        "OutputProductSegment",
+        "GeographicRegion"
+      ],
+      "to": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "Market",
+        "GeographicRegion"
+      ],
+      "description": "Hierarchical composition.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "ownership_percent",
+        "hierarchy_level"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ACQUIRED_BY",
+      "category": "corporate_action",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "CorporateEntity"
+      ],
+      "description": "Acquisition relationship.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "deal_value",
+        "currency_iso",
+        "announcement_date",
+        "close_date",
+        "deal_status"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "PARTNERS_WITH",
+      "category": "partnership",
+      "temporal_strategy": "dated_edge",
+      "symmetric": true,
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "CorporateEntity"
+      ],
+      "description": "JV, commercial, R&D, distribution, or ecosystem partnership (symmetric).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "partnership_type",
+        "scope",
+        "exclusivity"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SUBSTITUTES_FOR",
+      "category": "competition",
+      "temporal_strategy": "dated_edge",
+      "symmetric": true,
+      "from": [
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputCommodity",
+        "OutputTechnologyProduct",
+        "InputCommodity",
+        "InputRawMaterial",
+        "TechnologyStandard"
+      ],
+      "to": [
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputCommodity",
+        "OutputTechnologyProduct",
+        "InputCommodity",
+        "InputRawMaterial",
+        "TechnologyStandard"
+      ],
+      "description": "Substitution relationship (symmetric).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "substitution_elasticity",
+        "adoption_barrier"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "COMPLEMENTS",
+      "category": "ecosystem",
+      "temporal_strategy": "dated_edge",
+      "symmetric": true,
+      "from": [
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct",
+        "TechnologyStandard",
+        "CorporateEntity"
+      ],
+      "to": [
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct",
+        "TechnologyStandard",
+        "CorporateEntity"
+      ],
+      "description": "Complementary ecosystem relationship (symmetric).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "complementarity_strength",
+        "attach_rate"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_SENTIMENT",
+      "category": "sentiment",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "Sector",
+        "Market",
+        "OutputProductSegment"
+      ],
+      "to": [
+        "MarketSentimentRegimeSnapshot"
+      ],
+      "description": "Links a company, sector, or market to a sentiment regime snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "sentiment_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_VALUATION",
+      "category": "valuation",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "ValuationSnapshot"
+      ],
+      "description": "Links a corporate entity to a valuation snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "valuation_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HELD_BY",
+      "category": "ownership",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "Shareholder"
+      ],
+      "description": "Represents that the corporate entity is held by a shareholder over a period.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "ownership_percent",
+        "voting_rights_percent",
+        "shares_held",
+        "ownership_type",
+        "filing_type",
+        "reported_or_estimated"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_OWNERSHIP_STAKE",
+      "category": "ownership",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "Shareholder"
+      ],
+      "to": [
+        "OwnershipStakeSnapshot"
+      ],
+      "description": "Links a shareholder to an ownership stake snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "stake_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "LED_BY",
+      "category": "people",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "OperationalFacility"
+      ],
+      "to": [
+        "ExecutiveOfficer"
+      ],
+      "description": "Executive leadership relationship over time.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "role_title",
+        "reporting_line",
+        "board_role"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_ANALYST_ESTIMATE",
+      "category": "estimate",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "OutputProductSegment"
+      ],
+      "to": [
+        "AnalystEstimateSnapshot"
+      ],
+      "description": "Links entity or segment to analyst estimate snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "estimate_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "ISSUED_GUIDANCE",
+      "category": "guidance",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment"
+      ],
+      "to": [
+        "ManagementGuidanceSnapshot"
+      ],
+      "description": "Company-issued forward guidance relationship.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "guidance_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_ESG_PROFILE",
+      "category": "esg",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "RevenueSegment"
+      ],
+      "to": [
+        "ESGProfileSnapshot"
+      ],
+      "description": "Links entity or facility to an ESG profile snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "profile_scope",
+        "rating_provider"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "EMITS_CARBON",
+      "category": "esg",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "OperationalFacility",
+        "RevenueSegment",
+        "ProductSegment"
+      ],
+      "to": [
+        "CarbonEmissionsSnapshot"
+      ],
+      "description": "Links entity, facility, or segment to carbon emissions snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "emissions_scope",
+        "assurance_level"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_HEADCOUNT",
+      "category": "workforce",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "OperationalFacility",
+        "GeographicRegion"
+      ],
+      "to": [
+        "EmployeeHeadcountSnapshot"
+      ],
+      "description": "Links entity or segment to headcount snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "headcount_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "OWNS_IP",
+      "category": "asset_control",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "IntellectualProperty"
+      ],
+      "description": "Ownership or exclusive license over an IP asset.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "ownership_type",
+        "license_scope",
+        "royalty_terms"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "AUDITED_BY",
+      "category": "governance",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "Auditor"
+      ],
+      "description": "External audit relationship over time.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "audit_opinion",
+        "audit_scope",
+        "fees_amount",
+        "fees_currency_iso"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "RATED_BY",
+      "category": "governance",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "RatingAgency"
+      ],
+      "description": "Credit-rating coverage relationship.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "rating_type",
+        "solicitation_status"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_CREDIT_RATING",
+      "category": "credit",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "CreditRatingSnapshot"
+      ],
+      "description": "Links a corporate entity to a credit rating snapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "rating_scope"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HEDGES",
+      "category": "risk",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "HedgingInstrument",
+        "InputCommodity",
+        "OutputCommodity",
+        "InputRawMaterial"
+      ],
+      "description": "Company-level hedging of exposure to commodities, FX, rates, or counterparties.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "hedge_ratio",
+        "hedge_horizon_months",
+        "hedge_type",
+        "notional_amount",
+        "notional_currency_iso"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "RELATED_PARTY_TO",
+      "category": "governance",
+      "temporal_strategy": "dated_edge",
+      "symmetric": true,
+      "from": [
+        "CorporateEntity",
+        "ExecutiveOfficer",
+        "Shareholder"
+      ],
+      "to": [
+        "CorporateEntity",
+        "ExecutiveOfficer",
+        "Shareholder"
+      ],
+      "description": "Related-party relationship for disclosure and governance analysis (symmetric).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "related_party_type",
+        "transaction_value",
+        "currency_iso"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "INVOLVES",
+      "category": "event_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "EcosystemEvent",
+        "ExogenousShock",
+        "Catalyst"
+      ],
+      "to": [
+        "CorporateEntity",
+        "RevenueSegment",
+        "OperationalFacility",
+        "OutputProductSegment",
+        "GeographicRegion",
+        "Sector"
+      ],
+      "description": "Direct participation link between an event/shock/catalyst and involved entities.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "involvement_role",
+        "materiality"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SUCCEEDS",
+      "category": "succession",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "RegulatoryRegime",
+        "MacroRegimeSnapshot",
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct",
+        "TechnologyStandard",
+        "ExecutiveOfficer"
+      ],
+      "to": [
+        "RegulatoryRegime",
+        "MacroRegimeSnapshot",
+        "ProductSegment",
+        "OutputProductSegment",
+        "OutputTechnologyProduct",
+        "TechnologyStandard",
+        "ExecutiveOfficer"
+      ],
+      "description": "Represents succession or replacement of a predecessor by a successor.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "succession_type",
+        "migration_completeness"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "REPRESENTS",
+      "category": "factor",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "Factor"
+      ],
+      "to": [
+        "CorporateEntity",
+        "InputCommodity",
+        "InputRawMaterial",
+        "InputTechnologyProduct",
+        "NaturalResource",
+        "OutputCommodity",
+        "OutputProductSegment",
+        "Market",
+        "CustomerSegment",
+        "GeographicRegion",
+        "RegulatoryRegime",
+        "MacroRegimeSnapshot",
+        "ExogenousShock",
+        "TechnologyStandard",
+        "Sector"
+      ],
+      "description": "Ties a factor to the ecosystem node it measures, e.g. 'Bloom Energy order inflow' -> Bloom Energy.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "representation_note"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "CHILD_OF_FACTOR",
+      "category": "factor",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "Factor"
+      ],
+      "to": [
+        "Factor"
+      ],
+      "description": "Factor hierarchy. Only one level of an overlapping parent/child pair is included in numeric aggregates.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "overlap_note"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "SENSITIVE_TO",
+      "category": "factor",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "Factor"
+      ],
+      "description": "Company exposed to a factor over a date range. Strength per quarter lives in FactorSensitivitySnapshot.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "first_quarter",
+        "last_quarter",
+        "impact_channel"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "IN_UNIVERSE",
+      "category": "investment",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "InvestmentUniverse"
+      ],
+      "description": "Universe membership with invested / watchlist / exited status over time.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "universe_status",
+        "position_weight_pct",
+        "thesis_note"
+      ],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_FACTOR_SENSITIVITY",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "FactorSensitivitySnapshot"
+      ],
+      "description": "Links a company to its quarterly factor sensitivity records (materialised from entity_id).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [],
+      "provenance_required": true
+    },
+    {
+      "type": "MEASURES_FACTOR",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "FactorSensitivitySnapshot",
+        "FactorOutlookSnapshot",
+        "FactorActualSnapshot"
+      ],
+      "to": [
+        "Factor"
+      ],
+      "description": "Links sensitivity, outlook and actual records to their factor (materialised from factor_id).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_FACTOR_OUTLOOK",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "Factor",
+        "CorporateEntity"
+      ],
+      "to": [
+        "FactorOutlookSnapshot"
+      ],
+      "description": "Links a factor (shared outlook) or company (company-specific outlook) to a quarterly outlook.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_AGGREGATE_IMPACT",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "AggregateImpactSnapshot"
+      ],
+      "description": "Links a company to its derived quarterly aggregate impact.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [],
+      "provenance_required": true
+    },
+    {
+      "type": "HAS_FACTOR_ACTUAL",
+      "category": "snapshot_link",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "CorporateEntity"
+      ],
+      "to": [
+        "FactorActualSnapshot"
+      ],
+      "description": "Links a company to post-results factor actuals.",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [],
+      "provenance_required": true
+    },
+    {
+      "type": "EVIDENCED_BY",
+      "category": "provenance",
+      "temporal_strategy": "dated_edge",
+      "from": [
+        "FactorSensitivitySnapshot",
+        "FactorOutlookSnapshot",
+        "FactorActualSnapshot",
+        "Factor",
+        "CorporateEntity"
+      ],
+      "to": [
+        "SourceDocument"
+      ],
+      "description": "Links a record to the source document(s) it was inferred from (materialised from evidence_document_ids).",
+      "required_properties": [
+        "from_date",
+        "to_date",
+        "relationship_status",
+        "relationship_strength",
+        "source_name",
+        "source_url",
+        "as_of_date",
+        "confidence_score"
+      ],
+      "optional_properties": [
+        "evidence_locator"
+      ],
+      "provenance_required": true
+    }
+  ],
+  "neo4j_mapping_notes": {
+    "status": "guidance_only",
+    "node_label_mapping": "Use node type names as labels, e.g. :CorporateEntity.",
+    "relationship_type_mapping": "Use edge type names as relationship types, e.g. [:SUPPLIES_TO].",
+    "id_guidance": "Use a universal id property for all nodes and relationship instance identifiers if needed.",
+    "temporal_guidance": "Use from_date and to_date properties on dated edges; keep recurring metrics as snapshot nodes.",
+    "recommended_indexes": [
+      "CorporateEntity(entity_id)",
+      "CorporateEntity(legal_name)",
+      "CorporateEntity(ticker, exchange)",
+      "Jurisdiction(jurisdiction_iso)",
+      "Sector(custom_taxonomy_id)",
+      "Factor(factor_id)",
+      "FactorSensitivitySnapshot(entity_id, fiscal_quarter_label)",
+      "FactorOutlookSnapshot(factor_id, fiscal_quarter_label)",
+      "SourceDocument(sha256)"
+    ]
+  }
+}

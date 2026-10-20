@@ -1,16 +1,58 @@
-## Hi there 👋
+# factor-ontology
 
-<!--
-**factor-ontology/factor-ontology** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Forward-looking factor-impact graph for an NSE invested and watchlist universe. For each company and fiscal quarter it records which factors drive revenue and EBITDA, how strongly, what each factor is expected to do, and the net expected impact. History builds up one quarter at a time; after results, actuals are scored against predictions.
 
-Here are some ideas to get you started:
+Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with a factor-impact layer.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Layout
+
+```
+ontology/            ontology.json (catalog v0.3.0), ontology.schema.json, ontology.md (spec; factor layer = section 11)
+registry/
+  factors.jsonl      master factor list, shared across companies (grows; never deleted, only retired)
+  entities.jsonl     external companies: customers, suppliers, competitors (any market, listed or private)
+  universe.jsonl     universe node + IN_UNIVERSE edges (invested / watchlist / exited)
+  outlook/FYxxQn.jsonl   shared factor outlooks per quarter (crude, INR, steel ...)
+companies/<entity_id>/
+  entity.json, edges.jsonl, financials.jsonl
+  quarters/FYxxQn/   factor_sensitivities.jsonl, factor_outlook.jsonl, aggregate_impact.json (generated), actuals.jsonl
+sources/sources.jsonl  every processed document, fingerprinted (never re-uploaded)
+tools/               validators, impact engine, build
+docs/                workflow.md, record-templates.md, project-instructions.md
+tests/               end-to-end test on a synthetic company
+build/               generated, git-ignored: factor_ontology.duckdb, dashboard_data.json
+```
+
+## Impact model (summary)
+
+| Factor type | Sensitivity | Outlook | Quarterly impact |
+|---|---|---|---|
+| continuous | elasticity (% per 1% move) for revenue and EBITDA | expected move % | elasticity × move |
+| event | magnitude (% of last FY revenue or INR crore), incremental margin, execution profile | probability | magnitude × share executing this quarter × probability |
+| qualitative | very negative … very positive | — | separate tally, never summed with numbers |
+
+Numeric impacts are % of the quarterly base (last FY ÷ 4). Fiscal quarters follow the Indian FY: FY27Q3 = Oct–Dec 2026.
+
+## Commands
+
+```bash
+pip install -r requirements.txt
+python3 tools/validate_ontology.py      # catalog vs schema + consistency
+python3 tools/validate_instances.py     # all data vs ontology and factor rules
+python3 tools/build.py                  # validate, write aggregate_impact.json files, build DuckDB + dashboard data
+python3 tools/build.py --check          # same checks, writes nothing
+python3 tests/test_pipeline.py          # end-to-end test with hand-checked maths
+```
+
+Query example (DuckDB):
+
+```sql
+-- Who is exposed to the rupee next quarter, and how much?
+SELECT entity_id, ebitda_elasticity, computed_ebitda_impact_pct
+FROM exposure WHERE factor_id = 'inr_per_usd' AND quarter = 'FY27Q3'
+ORDER BY computed_ebitda_impact_pct;
+```
+
+## Process
+
+See `docs/workflow.md`. In short: documents are uploaded into a chat, Claude writes the records on a branch and opens a pull request with a summary, CI validates it, and the owner's merge signs off the quarter.
