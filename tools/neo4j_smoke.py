@@ -111,6 +111,9 @@ def main() -> int:
 
     if fails:
         print("\nFAILED:\n  " + "\n  ".join(fails))
+        if os.environ.get("GITHUB_ACTIONS"):
+            for f in fails:  # annotations show on the PR and through the checks API
+                print("::error title=neo4j smoke::" + f.replace("\n", " ").replace("%", "%25")[:900])
         return 1
     print("\nNeo4j smoke test passed.")
     return 0
