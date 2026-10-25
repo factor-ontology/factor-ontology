@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "creditaccess_grameen",
+  "entity_id": "creditaccess_grameen",
+  "legal_name": "CreditAccess Grameen Limited",
+  "short_name": "CA Grameen",
+  "jurisdiction_iso": "IN",
+  "ticker": "CREDITACC",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.creditaccessgrameen.in",
+  "fiscal_year_end_month": 3,
+  "source_name": "CreditAccess Grameen Q1 FY27 transcript cover letter p.1 (NSE CREDITACC, BSE 541770); ISIN not in the uploaded documents, left blank",
+  "source_url": "doc://creditaccess_grameen-fy27q1-concall",
+  "as_of_date": "2026-07-24",
+  "confidence_score": 0.95
+}
