@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "styrenix",
+  "entity_id": "styrenix",
+  "legal_name": "Styrenix Performance Materials Limited",
+  "short_name": "Styrenix",
+  "jurisdiction_iso": "IN",
+  "ticker": "STYRENIX",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.styrenix.com",
+  "fiscal_year_end_month": 3,
+  "source_name": "Styrenix Q1 FY27 investor presentation (5 Aug 2026), cover letter and slides 10-11. Note: India's largest ABS and SAN producer, growing in polystyrene and specialty blends; formerly INEOS Styrolution India (Shiva Group control since Nov 2022). BSE 506222.",
+  "source_url": "doc://styrenix-fy27q1-presentation",
+  "as_of_date": "2026-08-12",
+  "confidence_score": 0.95
+}
