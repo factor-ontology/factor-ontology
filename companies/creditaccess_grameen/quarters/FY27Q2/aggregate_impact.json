@@ -11,8 +11,8 @@
   "qualitative_tally": {
     "very_negative": 0,
     "negative": 2,
-    "neutral": 0,
-    "positive": 3,
+    "neutral": 2,
+    "positive": 4,
     "very_positive": 0
   },
   "qualitative_net_label": "net_positive",
@@ -83,6 +83,21 @@
       "included": true
     },
     {
+      "factor_id": "creditaccess_field_governance_and_attrition",
+      "factor_type": "qualitative",
+      "revenue_impact_pct": null,
+      "ebitda_impact_pct": null,
+      "qualitative_impact": "positive",
+      "impact_direction": "negative",
+      "exposure_strength": "medium",
+      "qualitative_move": "fall",
+      "expected_move_pct": null,
+      "probability": null,
+      "execution_fraction": null,
+      "outlook_id": "out:creditaccess_grameen:creditaccess_field_governance_and_attrition:FY27Q2",
+      "included": true
+    },
+    {
       "factor_id": "creditaccess_operating_cost",
       "factor_type": "continuous",
       "revenue_impact_pct": 0.0,
@@ -110,6 +125,21 @@
       "probability": null,
       "execution_fraction": null,
       "outlook_id": "out:creditaccess_grameen:creditaccess_retail_finance_scaleup:FY27Q2",
+      "included": true
+    },
+    {
+      "factor_id": "india_mfi_wholesale_funding_access",
+      "factor_type": "qualitative",
+      "revenue_impact_pct": null,
+      "ebitda_impact_pct": null,
+      "qualitative_impact": "neutral",
+      "impact_direction": "negative",
+      "exposure_strength": "medium",
+      "qualitative_move": "flat",
+      "expected_move_pct": null,
+      "probability": null,
+      "execution_fraction": null,
+      "outlook_id": "out:shared:india_mfi_wholesale_funding_access:FY27Q2",
       "included": true
     },
     {
@@ -158,6 +188,21 @@
       "included": true
     },
     {
+      "factor_id": "india_state_political_intervention_microfinance",
+      "factor_type": "qualitative",
+      "revenue_impact_pct": null,
+      "ebitda_impact_pct": null,
+      "qualitative_impact": "neutral",
+      "impact_direction": "negative",
+      "exposure_strength": "critical",
+      "qualitative_move": "flat",
+      "expected_move_pct": null,
+      "probability": null,
+      "execution_fraction": null,
+      "outlook_id": "out:shared:india_state_political_intervention_microfinance:FY27Q2",
+      "included": true
+    },
+    {
       "factor_id": "rbi_repo_rate",
       "factor_type": "continuous",
       "revenue_impact_pct": 0.0,
@@ -195,5 +240,5 @@
   "source_name": "tools/build.py (derived from factor_sensitivities + outlooks)",
   "source_url": "repo://companies/creditaccess_grameen/quarters/FY27Q2",
   "as_of_date": "2026-07-24",
-  "confidence_score": 0.57
+  "confidence_score": 0.58
 }
