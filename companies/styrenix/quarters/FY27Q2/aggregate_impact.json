@@ -11,7 +11,7 @@
   "qualitative_tally": {
     "very_negative": 0,
     "negative": 1,
-    "neutral": 0,
+    "neutral": 3,
     "positive": 2,
     "very_positive": 0
   },
@@ -35,6 +35,21 @@
       "probability": null,
       "execution_fraction": null,
       "outlook_id": "out:shared:acrylonitrile_price:FY27Q2",
+      "included": true
+    },
+    {
+      "factor_id": "asia_styrenics_capacity_rationalisation",
+      "factor_type": "qualitative",
+      "revenue_impact_pct": null,
+      "ebitda_impact_pct": null,
+      "qualitative_impact": "neutral",
+      "impact_direction": "positive",
+      "exposure_strength": "medium",
+      "qualitative_move": "flat",
+      "expected_move_pct": null,
+      "probability": null,
+      "execution_fraction": null,
+      "outlook_id": "out:shared:asia_styrenics_capacity_rationalisation:FY27Q2",
       "included": true
     },
     {
@@ -68,6 +83,21 @@
       "included": true
     },
     {
+      "factor_id": "india_styrene_monomer_capacity",
+      "factor_type": "qualitative",
+      "revenue_impact_pct": null,
+      "ebitda_impact_pct": null,
+      "qualitative_impact": "neutral",
+      "impact_direction": "positive",
+      "exposure_strength": "low",
+      "qualitative_move": "flat",
+      "expected_move_pct": null,
+      "probability": null,
+      "execution_fraction": null,
+      "outlook_id": "out:shared:india_styrene_monomer_capacity:FY27Q2",
+      "included": true
+    },
+    {
       "factor_id": "india_styrenics_import_pressure",
       "factor_type": "qualitative",
       "revenue_impact_pct": null,
@@ -80,6 +110,21 @@
       "probability": null,
       "execution_fraction": null,
       "outlook_id": "out:shared:india_styrenics_import_pressure:FY27Q2",
+      "included": true
+    },
+    {
+      "factor_id": "india_styrenics_trade_protection",
+      "factor_type": "qualitative",
+      "revenue_impact_pct": null,
+      "ebitda_impact_pct": null,
+      "qualitative_impact": "neutral",
+      "impact_direction": "positive",
+      "exposure_strength": "high",
+      "qualitative_move": "flat",
+      "expected_move_pct": null,
+      "probability": null,
+      "execution_fraction": null,
+      "outlook_id": "out:shared:india_styrenics_trade_protection:FY27Q2",
       "included": true
     },
     {
@@ -193,5 +238,5 @@
   "source_name": "tools/build.py (derived from factor_sensitivities + outlooks)",
   "source_url": "repo://companies/styrenix/quarters/FY27Q2",
   "as_of_date": "2026-08-12",
-  "confidence_score": 0.45
+  "confidence_score": 0.47
 }
