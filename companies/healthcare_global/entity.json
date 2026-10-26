@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "healthcare_global",
+  "entity_id": "healthcare_global",
+  "legal_name": "HealthCare Global Enterprises Limited",
+  "short_name": "HCG",
+  "jurisdiction_iso": "IN",
+  "ticker": "HCG",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.hcgoncology.com",
+  "fiscal_year_end_month": 3,
+  "source_name": "India's largest oncology-focused hospital chain: 26 hospitals (25 in India across 19 cities, 1 in Nairobi, Kenya), ~2,855 operational beds, 38 LINACs (Jun-26). Controlled since 30 May 2025 by Hector Asia Holdings II (KKR); promoter holding 64% (Jun-26). Sources: HCG Q1 FY27 transcript cover letter p.1 (NSE HCG, BSE 539787, CIN L15200KA1998PLC023489); Q1 FY27 presentation PDF p.19, p.25; FY26 AR MD&A p.13 (change in control). ISIN not in the uploaded documents, left blank",
+  "source_url": "doc://healthcare_global-fy27q1-concall",
+  "as_of_date": "2026-08-10",
+  "confidence_score": 0.95
+}
