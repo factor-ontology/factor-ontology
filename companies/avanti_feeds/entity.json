@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "avanti_feeds",
+  "entity_id": "avanti_feeds",
+  "legal_name": "Avanti Feeds Limited",
+  "short_name": "Avanti Feeds",
+  "jurisdiction_iso": "IN",
+  "ticker": "AVANTIFEED",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://avantifeeds.com",
+  "fiscal_year_end_month": 3,
+  "source_name": "Avanti Feeds Q1 FY27 investor presentation (26 Aug 2026). Note: India's largest shrimp feed maker (~51-53% share) with a shrimp processing and export subsidiary (Avanti Frozen Foods, 60%, JV with Thai Union) and an early-stage pet food business (Avanti Pet Care, 60%). BSE 512573. ISIN not in the documents; not recorded.",
+  "source_url": "doc://avanti_feeds-fy27q1-presentation",
+  "as_of_date": "2026-08-28",
+  "confidence_score": 0.95
+}
