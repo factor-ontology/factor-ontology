@@ -2,12 +2,12 @@
 
 Forward-looking factor-impact graph for an NSE invested and watchlist universe. For each company and fiscal quarter it records which factors drive revenue and EBITDA, how strongly, what each factor is expected to do, and the net expected impact. History builds up one quarter at a time; after results, actuals are scored against predictions.
 
-Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with a factor-impact layer (v0.4.0: qualitative exposure separated from the quarterly reading).
+Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with a factor-impact layer (v0.4.0: qualitative exposure separated from the quarterly reading; v0.5.0: optional input tags, elasticity ranges, profit measure and coverage).
 
 ## Layout
 
 ```
-ontology/            ontology.json (catalog v0.4.0), ontology.schema.json, ontology.md (spec; factor layer = section 11)
+ontology/            ontology.json (catalog v0.5.0), ontology.schema.json, ontology.md (spec; factor layer = section 11)
 registry/
   factors.jsonl      master factor list, shared across companies (grows; never deleted, only retired)
   entities.jsonl     external companies: customers, suppliers, competitors (any market, listed or private)
@@ -15,7 +15,7 @@ registry/
   outlook/FYxxQn.jsonl   shared factor outlooks per quarter (crude, INR, steel ...)
 companies/<entity_id>/
   entity.json, edges.jsonl, financials.jsonl
-  quarters/FYxxQn/   factor_sensitivities.jsonl, factor_outlook.jsonl, aggregate_impact.json (generated), actuals.jsonl
+  quarters/FYxxQn/   factor_sensitivities.jsonl, factor_outlook.jsonl, coverage.jsonl (factors ruled out), aggregate_impact.json (generated), actuals.jsonl
 sources/sources.jsonl  every processed document, fingerprinted (never re-uploaded)
 tools/               validators, impact engine, build
 docs/                workflow.md, record-templates.md, project-instructions.md

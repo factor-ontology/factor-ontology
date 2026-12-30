@@ -258,7 +258,10 @@
         "change_classification",
         "universe_status",
         "review_status",
-        "document_type"
+        "document_type",
+        "profit_measure",
+        "input_status",
+        "coverage_status"
       ],
       "properties": {
         "temporal_strategy": {
@@ -423,6 +426,30 @@
           },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "profit_measure": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "input_status": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "coverage_status": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
         }
       }
     },
@@ -544,6 +571,45 @@
             "type": "string"
           },
           "uniqueItems": true
+        }
+      }
+    },
+    "record_types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "description",
+          "file",
+          "required_properties",
+          "optional_properties"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "required_properties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "optional_properties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
         }
       }
     }

@@ -2,7 +2,9 @@
 
 Illustrative records (synthetic company `demo_engineering`, synthetic numbers). Each record is one line in a `.jsonl` file; shown pretty-printed here. Required fields per type are listed in `ontology/ontology.json`.
 
-## Factor — `registry/factors.jsonl`
+Fields marked **new** were added in ontology v0.5.0 (31 December 2026): `inputs`, the `_low` and `_high` elasticities, `profit_measure` and the coverage record. The build accepts records without them, and checks them when they are present. Use them in every new record.
+
+## Factor: numeric — `registry/factors.jsonl`
 
 ```json
 {
@@ -25,20 +27,25 @@ Illustrative records (synthetic company `demo_engineering`, synthetic numbers). 
 }
 ```
 
-Qualitative factors also need `rise_means`: one plain sentence saying what a *rise* in the factor is. Every company's `impact_direction` and every quarter's `expected_qualitative_move` is read against it.
+## Factor: qualitative — `registry/factors.jsonl`
+
+`rise_means` is required for qualitative factors.
 
 ```json
 {
   "node_type": "Factor",
   "id": "us_clean_energy_policy",
   "factor_id": "us_clean_energy_policy",
-  "factor_name": "US clean-energy policy",
+  "factor_name": "US clean energy policy",
   "factor_category": "policy_regulation",
   "factor_type": "qualitative",
   "unit": "scale",
-  "status": "active",
+  "rise_means": "US policy support for clean energy becomes stronger",
+  "status": "proposed",
   "first_seen_quarter": "FY27Q3",
-  "rise_means": "US policy becomes more supportive of clean energy",
+  "aliases": [
+    "US clean energy credits"
+  ],
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",
@@ -87,7 +94,7 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
 }
 ```
 
-## Shared outlook — `registry/outlook/FY27Q3.jsonl`
+## Shared outlook: numeric — `registry/outlook/FY27Q3.jsonl`
 
 ```json
 {
@@ -102,6 +109,30 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
   "outlook_source": "inferred",
   "rationale": "test",
   "expected_move_pct": 5.0,
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
+## Shared outlook: qualitative — `registry/outlook/FY27Q3.jsonl`
+
+`expected_qualitative_move` is `strong_fall`, `fall`, `flat`, `rise` or `strong_rise`.
+
+```json
+{
+  "node_type": "FactorOutlookSnapshot",
+  "id": "out:shared:us_clean_energy_policy:FY27Q3",
+  "snapshot_frequency": "quarterly",
+  "fiscal_quarter_label": "FY27Q3",
+  "period_start_date": "2026-10-01",
+  "period_end_date": "2026-12-31",
+  "factor_id": "us_clean_energy_policy",
+  "entity_id": null,
+  "outlook_source": "inferred",
+  "rationale": "test",
+  "expected_qualitative_move": "rise",
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",
@@ -147,7 +178,9 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
 }
 ```
 
-## Financial base — `companies/<entity_id>/financials.jsonl`
+## Financial base: last full year — `companies/<entity_id>/financials.jsonl`
+
+`ebitda` holds the profit measure for the type of business. `profit_measure` (**new**) names it: `ebitda`, `pre_provision_operating_profit` or `operating_profit_before_tax`.
 
 ```json
 {
@@ -159,7 +192,32 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
   "currency_iso": "INR",
   "revenue": 600.0,
   "ebitda": 120.0,
+  "profit_measure": "ebitda",
   "fiscal_year": 2026,
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
+## Financial base: latest quarter — `companies/<entity_id>/financials.jsonl`
+
+For comparison only. The quarterly base used by the build stays the last full year ÷ 4.
+
+```json
+{
+  "node_type": "CorporateFinancialProfileSnapshot",
+  "id": "fin:demo_engineering:FY27Q2",
+  "snapshot_frequency": "quarterly",
+  "fiscal_quarter_label": "FY27Q2",
+  "period_start_date": "2026-07-01",
+  "period_end_date": "2026-09-30",
+  "currency_iso": "INR",
+  "revenue": 170.0,
+  "ebitda": 34.0,
+  "profit_measure": "ebitda",
+  "fiscal_year": 2027,
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",
@@ -212,6 +270,8 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
 
 ## Sensitivity: continuous — `quarters/<FYxxQn>/factor_sensitivities.jsonl`
 
+`inputs` and the `_low` and `_high` fields are **new**. Low is the lower number, so for a cost it is the larger loss.
+
 ```json
 {
   "node_type": "FactorSensitivitySnapshot",
@@ -226,18 +286,46 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
   "impact_basis": "elasticity_pct_per_1pct",
   "change_classification": "new",
   "review_status": "draft",
-  "rationale": "test",
+  "rationale": "Steel is the main raw material. There is no price clause, so only part of a rise is recovered in the quarter.",
   "revenue_elasticity": 0.0,
+  "revenue_elasticity_low": 0.0,
+  "revenue_elasticity_high": 0.0,
   "ebitda_elasticity": -0.6,
-  "source_name": "synthetic test",
-  "source_url": "test://",
-  "as_of_date": "2026-10-15",
-  "confidence_score": 0.7,
-  "calculation": "Steel = 24% of revenue as RM cost; ~50% passed through within the quarter; EBITDA margin 20% -> -0.24 x 0.5 / 0.20 = -0.60. Revenue unaffected (no price clause).",
+  "ebitda_elasticity_low": -0.84,
+  "ebitda_elasticity_high": -0.36,
+  "inputs": [
+    {
+      "name": "steel_cost_share_of_revenue",
+      "value": 0.24,
+      "status": "sourced",
+      "document_id": "doc1",
+      "locator": "p.7"
+    },
+    {
+      "name": "pass_through_in_quarter",
+      "value": 0.5,
+      "low": 0.3,
+      "high": 0.7,
+      "status": "assumed",
+      "reason": "Management says recovery is partial but gives no figure."
+    },
+    {
+      "name": "ebitda_margin",
+      "value": 0.2,
+      "status": "sourced",
+      "document_id": "doc1",
+      "locator": "p.3"
+    }
+  ],
+  "calculation": "Steel = 24% of revenue as RM cost; ~50% passed through within the quarter; EBITDA margin 20% -> -0.24 x 0.5 / 0.20 = -0.60. With 30-70% pass-through: -0.84 to -0.36. Revenue unaffected (no price clause).",
   "evidence_document_ids": [
     "doc1"
   ],
-  "evidence_locator": "p.7; concall 14:20"
+  "evidence_locator": "p.3, p.7; concall 14:20",
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.5
 }
 ```
 
@@ -256,7 +344,7 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
   "factor_type": "event",
   "impact_basis": "pct_of_last_fy_revenue",
   "change_classification": "new",
-  "review_status": "approved",
+  "review_status": "draft",
   "rationale": "test",
   "event_magnitude": 5.0,
   "event_ebitda_margin_pct": 25.0,
@@ -265,9 +353,11 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
     "FY27Q4": 0.3,
     "FY28Q1": 0.5
   },
+  "calculation": "Order = 5% of FY26 revenue = INR 30 cr. FY27Q3 share 20% at probability 0.8 = INR 4.8 cr revenue = 3.2% of the quarterly base of 150. EBITDA 4.8 x 25% = INR 1.2 cr = 4.0% of the quarterly base of 30.",
   "evidence_document_ids": [
     "doc1"
   ],
+  "evidence_locator": "p.9",
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",
@@ -277,7 +367,7 @@ Qualitative factors also need `rise_means`: one plain sentence saying what a *ri
 
 ## Sensitivity: qualitative
 
-The sensitivity records **exposure only**, like an elasticity: `impact_direction` is the effect on the company when the factor rises (per the factor's `rise_means`): `positive`, `negative` or `neutral`. For a two-sided factor, record the net direction and explain both sides in the rationale. `exposure_strength` is `low`, `medium`, `high` or `critical`. Do **not** write `qualitative_impact` here. It is derived each quarter from the outlook (below).
+Exposure only. `impact_direction` is `positive`, `negative` or `neutral` for a **rise** in the factor. For a two-sided factor, record the net direction and explain both sides in the rationale. `exposure_strength` is `low`, `medium` or `high`. Do not write `qualitative_impact`: the build derives it from this record and the outlook.
 
 ```json
 {
@@ -292,10 +382,14 @@ The sensitivity records **exposure only**, like an elasticity: `impact_direction
   "factor_type": "qualitative",
   "impact_basis": "qualitative_scale",
   "change_classification": "new",
-  "review_status": "approved",
-  "rationale": "Why the company gains when US clean-energy policy becomes more supportive, and how much it matters.",
+  "review_status": "draft",
+  "rationale": "Stronger US support lifts orders from the main customer. The money effect is counted in demo_customer_orders.",
   "impact_direction": "positive",
   "exposure_strength": "high",
+  "evidence_document_ids": [
+    "doc1"
+  ],
+  "evidence_locator": "p.5",
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",
@@ -303,7 +397,26 @@ The sensitivity records **exposure only**, like an elasticity: `impact_direction
 }
 ```
 
+## Coverage: factor checked and ruled out (**new**) — `quarters/<FYxxQn>/coverage.jsonl`
+
+Write one only for `not_applicable`. A factor with a sensitivity is linked. A factor with neither record is not studied.
+
+```json
+{
+  "record_type": "factor_coverage",
+  "id": "cov:demo_engineering:india_monsoon:FY27Q3",
+  "fiscal_quarter_label": "FY27Q3",
+  "entity_id": "demo_engineering",
+  "factor_id": "india_monsoon",
+  "coverage_status": "not_applicable",
+  "reason": "No rural or farm-linked revenue.",
+  "as_of_date": "2026-10-15"
+}
+```
+
 ## Company-specific outlook — `quarters/<FYxxQn>/factor_outlook.jsonl`
+
+For a company-specific qualitative factor, use `expected_qualitative_move` in place of `probability`.
 
 ```json
 {
@@ -325,33 +438,7 @@ The sensitivity records **exposure only**, like an elasticity: `impact_direction
 }
 ```
 
-### Qualitative outlook: how the factor plays out this quarter
-
-`expected_qualitative_move` is one of `strong_fall`, `fall`, `flat`, `rise`, `strong_rise`, read against the factor's `rise_means`. Market-wide themes (FPI flows, a SEBI rule, a conflict) go in the shared `registry/outlook/FYxxQn.jsonl` so every exposed company uses the same reading; company-only themes go in the company folder.
-
-The quarter's impact is derived by `tools/build.py`: direction (positive +1, neutral 0, negative −1) × move (−2 … +2), labelled `very_negative` … `very_positive`. Example: FPI flows, exposure positive (inflows help), outlook `fall` → `negative`.
-
-```json
-{
-  "node_type": "FactorOutlookSnapshot",
-  "id": "out:shared:us_clean_energy_policy:FY27Q3",
-  "snapshot_frequency": "quarterly",
-  "fiscal_quarter_label": "FY27Q3",
-  "period_start_date": "2026-10-01",
-  "period_end_date": "2026-12-31",
-  "factor_id": "us_clean_energy_policy",
-  "entity_id": null,
-  "outlook_source": "inferred",
-  "rationale": "Why policy is expected to become more supportive in the quarter, with evidence.",
-  "expected_qualitative_move": "rise",
-  "source_name": "synthetic test",
-  "source_url": "test://",
-  "as_of_date": "2026-10-15",
-  "confidence_score": 0.7
-}
-```
-
-## Actual (after results) — `quarters/<FYxxQn>/actuals.jsonl`
+## Actual: numeric (after results) — `quarters/<FYxxQn>/actuals.jsonl`
 
 ```json
 {
@@ -365,17 +452,19 @@ The quarter's impact is derived by `tools/build.py`: direction (positive +1, neu
   "factor_id": "steel_hrc_price",
   "actual_move_pct": 8.0,
   "predicted_ebitda_impact_pct": -3.0,
-  "realised_ebitda_impact_pct": -4.1,
-  "error_note": "Move larger than expected; pass-through as modelled.",
+  "realised_ebitda_impact_pct": -4.8,
+  "error_note": "The move was larger than expected; the sensitivity held. Realised impact uses the modelled elasticity (8% x -0.60), not an observed figure.",
   "recalibration_flag": false,
   "source_name": "synthetic test",
   "source_url": "test://",
-  "as_of_date": "2026-10-15",
+  "as_of_date": "2027-02-10",
   "confidence_score": 0.7
 }
 ```
 
-For a qualitative factor, record how it actually played out and the label it produced:
+## Actual: qualitative (after results) — `quarters/<FYxxQn>/actuals.jsonl`
+
+The predicted label is copied from the build's output for that quarter. The realised label is exposure × actual move.
 
 ```json
 {
@@ -387,14 +476,14 @@ For a qualitative factor, record how it actually played out and the label it pro
   "period_end_date": "2026-12-31",
   "entity_id": "demo_engineering",
   "factor_id": "us_clean_energy_policy",
-  "actual_qualitative_move": "fall",
+  "actual_qualitative_move": "rise",
   "predicted_qualitative_impact": "positive",
-  "realised_qualitative_impact": "negative",
-  "error_note": "Expected support to widen; instead credits were cut in November.",
+  "realised_qualitative_impact": "positive",
+  "error_note": "Played out as expected.",
   "recalibration_flag": false,
   "source_name": "synthetic test",
   "source_url": "test://",
-  "as_of_date": "2026-10-15",
+  "as_of_date": "2027-02-10",
   "confidence_score": 0.7
 }
 ```
