@@ -16,6 +16,9 @@ from common import (ENUM_FIELDS, NODE_ENUM_OVERRIDES, QUARTER_RE, load_catalog, 
 import impact  # noqa: E402
 import repo_data  # noqa: E402
 
+FACTOR_LAYER_TYPES = {"Factor", "FactorSensitivitySnapshot", "FactorOutlookSnapshot", "AggregateImpactSnapshot",
+                      "FactorActualSnapshot", "SourceDocument", "InvestmentUniverse"}
+COMPANY_OWNED_TYPES = {"OperationalFacility", "RevenueSegment"}
 META = {"node_type", "edge_type", "from_id", "to_id", "from_type", "to_type", "id"}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_\-]*$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -174,6 +177,23 @@ def validate(data: repo_data.RepoData) -> Report:
         check_quarter(d, rep, w, r.folder_quarter if nt != "SourceDocument" else None)
         if r.folder_entity and d.get("entity_id") not in (None, r.folder_entity) and nt != "CorporateEntity":
             rep.err(w, f"entity_id {d.get('entity_id')!r} does not match company folder {r.folder_entity!r}")
+
+    # ---- file placement (where each kind of node lives)
+    for r in data.nodes:
+        nt, f = r.data.get("node_type"), r.file
+        if nt not in nts:
+            continue
+        if f == "registry/entities.jsonl" and nt != "CorporateEntity":
+            # a warning, not an error, so branches started before ecosystem.jsonl existed still build
+            rep.warn(r.where, f"registry/entities.jsonl holds external companies only; put {nt} in "
+                              "registry/ecosystem.jsonl (shared) or companies/<entity_id>/nodes.jsonl (company-owned)")
+        if f == "registry/ecosystem.jsonl" or f.endswith("/nodes.jsonl"):
+            if nt == "CorporateEntity":
+                rep.err(r.where, "companies go in registry/entities.jsonl (external) or companies/<id>/entity.json")
+            elif nt in FACTOR_LAYER_TYPES or nt == "CorporateFinancialProfileSnapshot":
+                rep.err(r.where, f"{nt} does not belong in an ecosystem node file")
+            elif f == "registry/ecosystem.jsonl" and nt in COMPANY_OWNED_TYPES:
+                rep.warn(r.where, f"{nt} is usually owned by one company; consider companies/<owner>/nodes.jsonl")
 
     # ---- factors
     factors = {}

@@ -147,6 +147,22 @@ def main():
         check(row == ("negative", "strong_rise", "very_negative"), f"exposure view qualitative columns wrong: {row}")
         con.close()
 
+        # graph.json: derived edges and enriched SENSITIVE_TO
+        g = json.loads((root / "build/graph.json").read_text())
+        et = [e["edge_type"] for e in g["edges"]]
+        for t in ("HAS_FACTOR_SENSITIVITY", "MEASURES_FACTOR", "EVIDENCED_BY", "HAS_AGGREGATE_IMPACT",
+                  "HAS_PROFILE", "HAS_FACTOR_OUTLOOK", "SENSITIVE_TO", "IN_UNIVERSE"):
+            check(t in et, f"graph.json missing {t} edges")
+        st = {e["to_id"]: e for e in g["edges"] if e["edge_type"] == "SENSITIVE_TO"}
+        check(st["steel_hrc_price"]["abs_ebitda_elasticity"] == 0.6 and
+              st["steel_hrc_price"]["impact_sign"] == "negative", "SENSITIVE_TO not enriched")
+        ids = [n["id"] for n in g["nodes"]]
+        check(len(ids) == len(set(ids)), "graph.json node ids not unique")
+        sens_node = next(n for n in g["nodes"] if n["id"] == f"sens:{E}:inr_per_usd:FY27Q3")
+        check(abs(sens_node["computed_ebitda_impact_pct"] + 1.8) < 1e-9, "sensitivity node lacks computed impact")
+        dash = json.loads((root / "build/dashboard_data.json").read_text())
+        check(dash["sources"] and dash["graph_edges"] and dash["financials"], "dashboard data incomplete")
+
         # user override takes precedence over shared outlook
         write(root, "registry/outlook/FY27Q3.jsonl", [
             outlook("steel_hrc_price", expected_move_pct=5.0),
@@ -284,6 +300,49 @@ def main():
         check(run(root, "--check").returncode == 1, "unknown factor should fail")
         q.write_text(good)
         check(run(root, "--check").returncode == 0, "restored data should pass")
+
+    # empty tables and missing columns must not crash the build (regression: build.py on empty sensitivities)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        make(root)
+        q = root / f"companies/{E}/quarters/FY27Q3"
+        (q / "factor_sensitivities.jsonl").write_text("")
+        (q / "factor_outlook.jsonl").write_text("")
+        res = run(root)
+        check(res.returncode == 0, f"build on empty sensitivities failed:\n{res.stdout}\n{res.stderr}")
+        # only continuous factors: no event_magnitude column anywhere
+        make(root)
+        lines = [ln for ln in (q / "factor_sensitivities.jsonl").read_text().splitlines()
+                 if '"continuous"' in ln]
+        (q / "factor_sensitivities.jsonl").write_text("\n".join(lines) + "\n")
+        (q / "factor_outlook.jsonl").write_text("")
+        res = run(root)
+        check(res.returncode == 0, f"build with continuous-only sensitivities failed:\n{res.stdout}\n{res.stderr}")
+        # no companies at all
+        shutil.rmtree(root / "companies")
+        uni = (root / "registry/universe.jsonl").read_text().splitlines()
+        (root / "registry/universe.jsonl").write_text(uni[0] + "\n")
+        for p in (root / "sources/sources.jsonl", root / "registry/outlook/FY27Q3.jsonl"):
+            p.write_text("")
+        res = run(root)
+        check(res.returncode == 0, f"build with no companies failed:\n{res.stdout}\n{res.stderr}")
+
+    # file placement rules
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        make(root)
+        commodity = {"node_type": "InputCommodity", "id": "hrc_coil", "commodity_name": "HRC coil", **PROV}
+        write(root, "registry/entities.jsonl", [commodity])
+        res = run(root, "--check")
+        check(res.returncode == 0 and "external companies only" in res.stdout,
+              "non-company node in registry/entities.jsonl should warn")
+        write(root, "registry/entities.jsonl", [])
+        write(root, "registry/ecosystem.jsonl", [commodity])
+        write(root, f"companies/{E}/nodes.jsonl", [
+            {"node_type": "OperationalFacility", "id": "demo_plant", "facility_name": "Demo plant",
+             "facility_type": "plant", **PROV}])
+        res = run(root, "--check")
+        check(res.returncode == 0, f"ecosystem.jsonl / nodes.jsonl should load:\n{res.stdout}")
 
     if failures:
         print("FAILED:\n  " + "\n  ".join(failures))

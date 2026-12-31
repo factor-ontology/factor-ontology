@@ -1,0 +1,3681 @@
+{
+  "name": "Factor ontology",
+  "id": "7a700117-8247-5528-aa8e-da3f7d29dfd1",
+  "categories": [
+    {
+      "id": 1,
+      "name": "Company",
+      "labels": [
+        "CorporateEntity"
+      ],
+      "color": "#2F6FDB",
+      "size": 1.6,
+      "icon": "no-icon",
+      "suggestedIcon": "building",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "company_website",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "country_of_risk_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "cusip",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "entity_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "entity_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "exchange",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_year_end_month",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "isin",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "jurisdiction_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "legal_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "lei",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "short_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "ticker",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 2,
+      "name": "Factor",
+      "labels": [
+        "Factor"
+      ],
+      "color": "#E8A33D",
+      "size": 1.3,
+      "icon": "no-icon",
+      "suggestedIcon": "lightning bolt",
+      "properties": [
+        {
+          "name": "aliases",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "approved_by",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "approved_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "description",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_category",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "first_seen_quarter",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "measurement_source",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "notes",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "parent_factor_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "retired_quarter",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "rise_means",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "status",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "unit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "factor_name"
+      ],
+      "caption": [
+        "factor_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 3,
+      "name": "Input / commodity",
+      "labels": [
+        "InputCommodity",
+        "InputRawMaterial",
+        "InputTechnologyProduct",
+        "NaturalResource"
+      ],
+      "color": "#9A6B3F",
+      "size": 1.0,
+      "icon": "no-icon",
+      "suggestedIcon": "barrel",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "benchmark_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "commodity_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "criticality",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "depletion_risk",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "exchange",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "grade",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "license_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "license_model",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "material_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "reserve_size",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "reserve_unit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "resource_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "resource_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "standard",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "substitutability",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "technology_product_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "ticker",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "unit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "vendor",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "version",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 4,
+      "name": "Output / product",
+      "labels": [
+        "OutputCommodity",
+        "OutputProductSegment",
+        "OutputTechnologyProduct",
+        "ProductSegment",
+        "RevenueSegment"
+      ],
+      "color": "#169A8F",
+      "size": 1.0,
+      "icon": "no-icon",
+      "suggestedIcon": "box",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "benchmark_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "commodity_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "customer_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "deployment_model",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "ecosystem_lock_in",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "exchange",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "grade",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "license_model",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "lifecycle_stage",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "output_product_segment_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "parent_product_segment_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "parent_segment_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "pricing_model",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "product_lifecycle_stage",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "product_segment_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "reported_segment_flag",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "segment_description",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "segment_level",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "segment_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "standard",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "substitutability",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "technology_product_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "unit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "version",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 5,
+      "name": "Market / customer",
+      "labels": [
+        "Market",
+        "CustomerSegment",
+        "DistributionChannel",
+        "Sector",
+        "Industry",
+        "SupplierCategory"
+      ],
+      "color": "#7B4FD0",
+      "size": 1.0,
+      "icon": "no-icon",
+      "suggestedIcon": "people",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "channel_conflict_risk",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "channel_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "channel_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "criticality",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "currency_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "custom_taxonomy_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "customer_ownership",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "customer_segment_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "customer_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "demand_elasticity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "geographic_scope",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "gics_code",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "industry_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "isic_code",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "margin_profile",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "market_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "market_scope",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "nace_code",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "naics_code",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "parent_industry_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "parent_sector_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "price_sensitivity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "sam",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "sector_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "sic_code",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "som",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "substitutability",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "supplier_category_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "supplier_tier",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "tam",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 6,
+      "name": "Facility",
+      "labels": [
+        "OperationalFacility",
+        "ManufacturingLocation"
+      ],
+      "color": "#5E6B7D",
+      "size": 0.9,
+      "icon": "no-icon",
+      "suggestedIcon": "factory",
+      "properties": [
+        {
+          "name": "address",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "capacity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "capacity_unit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "commissioned_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "energy_cost_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "facility_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "facility_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "jurisdiction_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "labor_cost_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "latitude",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "location_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "longitude",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "operator_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "region_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "status",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 7,
+      "name": "Policy / shock / risk",
+      "labels": [
+        "RegulatoryRegime",
+        "ExogenousShock",
+        "EcosystemEvent",
+        "Catalyst",
+        "RiskFactor",
+        "MacroRegimeSnapshot",
+        "MarketSentimentRegimeSnapshot",
+        "TechnologyStandard"
+      ],
+      "color": "#C93C86",
+      "size": 1.0,
+      "icon": "no-icon",
+      "suggestedIcon": "warning",
+      "properties": [
+        {
+          "name": "announcement_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "catalyst_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "catalyst_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "cycle_phase",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "effective_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "end_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "event_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "event_magnitude",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "event_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "event_status",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "event_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "expected_direction",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "expected_magnitude",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "expiry_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fx_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "geographic_scope",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "governing_body",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "impact_channel",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "inflation_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "jurisdiction_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "liquidity_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "maturity_stage",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "narrative",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_end_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_start_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "policy_stance",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "positioning_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "probability",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "rate_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "regime_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "regime_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "regulator_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "risk_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "risk_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "sentiment_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "sentiment_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "severity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "shock_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "shock_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "snapshot_frequency",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "standard_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "standard_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "time_horizon",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "valuation_regime",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "version",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 8,
+      "name": "Geography",
+      "labels": [
+        "GeographicRegion",
+        "GeographicChokePoint",
+        "Jurisdiction",
+        "SalesLocation"
+      ],
+      "color": "#2A9FD6",
+      "size": 0.9,
+      "icon": "no-icon",
+      "suggestedIcon": "globe",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "capacity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "capacity_unit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "channel_intensity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "choke_point_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "choke_point_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "currency_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "customer_density",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "jurisdiction_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "jurisdiction_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "latitude",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "legal_system",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "location_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "longitude",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "parent_region_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "region_group",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "region_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "region_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "risk_level",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 9,
+      "name": "Sensitivity (quarter)",
+      "labels": [
+        "FactorSensitivitySnapshot"
+      ],
+      "color": "#F2CF63",
+      "size": 0.6,
+      "icon": "no-icon",
+      "suggestedIcon": "gauge",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "calculation",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "change_classification",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "ebitda_elasticity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "ebitda_elasticity_high",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "ebitda_elasticity_low",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "entity_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "event_ebitda_margin_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "event_magnitude",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "evidence_document_ids",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "evidence_locator",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "execution_profile",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "exposure_strength",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "impact_basis",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "impact_direction",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "include_in_aggregate",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "inputs",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "lag_quarters",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_end_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_start_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "previous_value_note",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "rationale",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "revenue_elasticity",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "revenue_elasticity_high",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "revenue_elasticity_low",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "review_status",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "reviewer_note",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "snapshot_frequency",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 10,
+      "name": "Outlook (quarter)",
+      "labels": [
+        "FactorOutlookSnapshot"
+      ],
+      "color": "#F6E3A1",
+      "size": 0.6,
+      "icon": "no-icon",
+      "suggestedIcon": "telescope",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "baseline_unit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "baseline_value",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "entity_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "evidence_document_ids",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "expected_move_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "expected_qualitative_move",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "outlook_source",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_end_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_start_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "probability",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "rationale",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "snapshot_frequency",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "user_override_note",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 11,
+      "name": "Net impact (quarter)",
+      "labels": [
+        "AggregateImpactSnapshot"
+      ],
+      "color": "#1F3A7A",
+      "size": 0.8,
+      "icon": "no-icon",
+      "suggestedIcon": "sigma",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "base_quarterly_ebitda_inr_cr",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "base_quarterly_revenue_inr_cr",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "computed_on",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "contributions",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "entity_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "net_ebitda_impact_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "net_revenue_impact_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "numeric_factor_count",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_end_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_start_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "qualitative_net_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "qualitative_tally",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "reported_or_estimated",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "snapshot_frequency",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "top_negative_factor_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "top_positive_factor_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "warnings",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 12,
+      "name": "Actual (quarter)",
+      "labels": [
+        "FactorActualSnapshot"
+      ],
+      "color": "#8CC63F",
+      "size": 0.6,
+      "icon": "no-icon",
+      "suggestedIcon": "check",
+      "properties": [
+        {
+          "name": "actual_move_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "actual_qualitative_move",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "entity_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "error_note",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "event_realised_flag",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "event_realised_fraction",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "evidence_document_ids",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "factor_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_end_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_start_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "predicted_ebitda_impact_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "predicted_qualitative_impact",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "predicted_revenue_impact_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "realised_ebitda_impact_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "realised_qualitative_impact",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "realised_revenue_impact_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "recalibration_flag",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "snapshot_frequency",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 13,
+      "name": "Financial base",
+      "labels": [
+        "CorporateFinancialProfileSnapshot"
+      ],
+      "color": "#9DBDF2",
+      "size": 0.6,
+      "icon": "no-icon",
+      "suggestedIcon": "rupee",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "capex",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "cash",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "currency_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "ebit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "ebitda",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "effective_from_quarter",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_year",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "free_cash_flow",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "gross_profit",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "net_income",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_end_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "period_start_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "profit_measure",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "reported_or_estimated",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "revenue",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "roic",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "snapshot_frequency",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "total_debt",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 14,
+      "name": "Source document",
+      "labels": [
+        "SourceDocument"
+      ],
+      "color": "#A7ADB5",
+      "size": 0.6,
+      "icon": "no-icon",
+      "suggestedIcon": "document",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "document_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "document_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "document_type",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "entity_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "extracted_summary",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "file_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "pages",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "processed_on",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "sha256",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "storage_location",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    },
+    {
+      "id": 15,
+      "name": "Universe",
+      "labels": [
+        "InvestmentUniverse"
+      ],
+      "color": "#222831",
+      "size": 1.2,
+      "icon": "no-icon",
+      "suggestedIcon": "star",
+      "properties": [
+        {
+          "name": "as_of_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "base_currency_iso",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "confidence_score",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "display_name",
+          "exclude": false,
+          "isCaption": true,
+          "dataType": "string"
+        },
+        {
+          "name": "id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "notes",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "owner",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "source_url",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "universe_id",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "universe_name",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "display_name"
+      ],
+      "caption": [
+        "display_name"
+      ],
+      "hiddenLabels": [],
+      "styleRules": [],
+      "createdAt": 1792800000000,
+      "lastEditedAt": 1792800000000
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "id": "HAS_PROFILE",
+      "name": "HAS_PROFILE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "CLASSIFIED_AS",
+      "name": "CLASSIFIED_AS",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_REVENUE_SEGMENT",
+      "name": "HAS_REVENUE_SEGMENT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "GENERATES_REVENUE_FROM",
+      "name": "GENERATES_REVENUE_FROM",
+      "color": "#169A8F",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_REVENUE_SHARE_SNAPSHOT",
+      "name": "HAS_REVENUE_SHARE_SNAPSHOT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_SEGMENT_PERFORMANCE",
+      "name": "HAS_SEGMENT_PERFORMANCE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_MARKET_SHARE",
+      "name": "HAS_MARKET_SHARE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "COMPETES_IN_SEGMENT",
+      "name": "COMPETES_IN_SEGMENT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "COMPETES_WITH",
+      "name": "COMPETES_WITH",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SUPPLIES_TO",
+      "name": "SUPPLIES_TO",
+      "color": "#2F6FDB",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "IS_VENDOR_FOR",
+      "name": "IS_VENDOR_FOR",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "CONSUMES",
+      "name": "CONSUMES",
+      "color": "#9A6B3F",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "CONSUMES_RESOURCE",
+      "name": "CONSUMES_RESOURCE",
+      "color": "#9A6B3F",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "DEPENDS_ON",
+      "name": "DEPENDS_ON",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "DRIVES_UNIT_ECONOMICS",
+      "name": "DRIVES_UNIT_ECONOMICS",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "OWNS_FACILITY",
+      "name": "OWNS_FACILITY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "OPERATES_FACILITY",
+      "name": "OPERATES_FACILITY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SUPPLIES_FACILITY",
+      "name": "SUPPLIES_FACILITY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "LOCATED_IN",
+      "name": "LOCATED_IN",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SELLS_IN",
+      "name": "SELLS_IN",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "MANUFACTURES_IN",
+      "name": "MANUFACTURES_IN",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "ROUTES_THROUGH",
+      "name": "ROUTES_THROUGH",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "EXPOSED_TO_SHOCK",
+      "name": "EXPOSED_TO_SHOCK",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "IMPACTS",
+      "name": "IMPACTS",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "TRIGGERS",
+      "name": "TRIGGERS",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_STATUS",
+      "name": "HAS_STATUS",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SUBJECT_TO_REGIME",
+      "name": "SUBJECT_TO_REGIME",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "INFLUENCES_SENTIMENT",
+      "name": "INFLUENCES_SENTIMENT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_GROWTH_ENGINE",
+      "name": "HAS_GROWTH_ENGINE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "USES_TECHNOLOGY_STANDARD",
+      "name": "USES_TECHNOLOGY_STANDARD",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SERVES_CUSTOMER_SEGMENT",
+      "name": "SERVES_CUSTOMER_SEGMENT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "DISTRIBUTES_THROUGH",
+      "name": "DISTRIBUTES_THROUGH",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "FINANCED_BY",
+      "name": "FINANCED_BY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_RISK_FACTOR",
+      "name": "HAS_RISK_FACTOR",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_CATALYST",
+      "name": "HAS_CATALYST",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "PART_OF",
+      "name": "PART_OF",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "ACQUIRED_BY",
+      "name": "ACQUIRED_BY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "PARTNERS_WITH",
+      "name": "PARTNERS_WITH",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SUBSTITUTES_FOR",
+      "name": "SUBSTITUTES_FOR",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "COMPLEMENTS",
+      "name": "COMPLEMENTS",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_SENTIMENT",
+      "name": "HAS_SENTIMENT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_VALUATION",
+      "name": "HAS_VALUATION",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HELD_BY",
+      "name": "HELD_BY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_OWNERSHIP_STAKE",
+      "name": "HAS_OWNERSHIP_STAKE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "LED_BY",
+      "name": "LED_BY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_ANALYST_ESTIMATE",
+      "name": "HAS_ANALYST_ESTIMATE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "ISSUED_GUIDANCE",
+      "name": "ISSUED_GUIDANCE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_ESG_PROFILE",
+      "name": "HAS_ESG_PROFILE",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "EMITS_CARBON",
+      "name": "EMITS_CARBON",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_HEADCOUNT",
+      "name": "HAS_HEADCOUNT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "OWNS_IP",
+      "name": "OWNS_IP",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "AUDITED_BY",
+      "name": "AUDITED_BY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "RATED_BY",
+      "name": "RATED_BY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_CREDIT_RATING",
+      "name": "HAS_CREDIT_RATING",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HEDGES",
+      "name": "HEDGES",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "RELATED_PARTY_TO",
+      "name": "RELATED_PARTY_TO",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "INVOLVES",
+      "name": "INVOLVES",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SUCCEEDS",
+      "name": "SUCCEEDS",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "REPRESENTS",
+      "name": "REPRESENTS",
+      "color": "#E8A33D",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "CHILD_OF_FACTOR",
+      "name": "CHILD_OF_FACTOR",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "SENSITIVE_TO",
+      "name": "SENSITIVE_TO",
+      "color": "#A0A4AB",
+      "size": 1,
+      "properties": [
+        {
+          "propertyKey": "abs_ebitda_elasticity",
+          "type": "SENSITIVE_TO",
+          "dataType": "number"
+        },
+        {
+          "propertyKey": "ebitda_elasticity",
+          "type": "SENSITIVE_TO",
+          "dataType": "number"
+        },
+        {
+          "propertyKey": "impact_score",
+          "type": "SENSITIVE_TO",
+          "dataType": "number"
+        },
+        {
+          "propertyKey": "impact_sign",
+          "type": "SENSITIVE_TO",
+          "dataType": "string"
+        },
+        {
+          "propertyKey": "computed_ebitda_impact_pct",
+          "type": "SENSITIVE_TO",
+          "dataType": "number"
+        },
+        {
+          "propertyKey": "latest_quarter",
+          "type": "SENSITIVE_TO",
+          "dataType": "string"
+        }
+      ],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": [
+        {
+          "type": "range",
+          "basedOn": "abs_ebitda_elasticity_number",
+          "applySize": true,
+          "applyColor": false,
+          "minSize": 1,
+          "maxSize": 8,
+          "size": 1,
+          "color": "#A0A4AB",
+          "minColor": "#D64545",
+          "midColor": "#A0A4AB",
+          "maxColor": "#2E9E5B",
+          "minSizeValue": "0",
+          "maxSizeValue": "3"
+        },
+        {
+          "type": "range",
+          "basedOn": "impact_score_number",
+          "applySize": false,
+          "applyColor": true,
+          "minSize": 1,
+          "maxSize": 1,
+          "size": 1,
+          "color": "#A0A4AB",
+          "minColor": "#D64545",
+          "midColor": "#A0A4AB",
+          "maxColor": "#2E9E5B",
+          "minSizeValue": "-1",
+          "maxSizeValue": "1"
+        }
+      ]
+    },
+    {
+      "id": "IN_UNIVERSE",
+      "name": "IN_UNIVERSE",
+      "color": "#222831",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_FACTOR_SENSITIVITY",
+      "name": "HAS_FACTOR_SENSITIVITY",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "MEASURES_FACTOR",
+      "name": "MEASURES_FACTOR",
+      "color": "#D9C27A",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_FACTOR_OUTLOOK",
+      "name": "HAS_FACTOR_OUTLOOK",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_AGGREGATE_IMPACT",
+      "name": "HAS_AGGREGATE_IMPACT",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "HAS_FACTOR_ACTUAL",
+      "name": "HAS_FACTOR_ACTUAL",
+      "color": "#B9BDC4",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    },
+    {
+      "id": "EVIDENCED_BY",
+      "name": "EVIDENCED_BY",
+      "color": "#C7CBD1",
+      "size": 1,
+      "properties": [],
+      "captionKeys": [
+        "0_REL_TYPE_CAPTION_KEY"
+      ],
+      "styleRules": []
+    }
+  ],
+  "palette": {
+    "colors": [
+      "#2F6FDB",
+      "#E8A33D",
+      "#9A6B3F",
+      "#169A8F",
+      "#7B4FD0",
+      "#5E6B7D",
+      "#C93C86",
+      "#2A9FD6",
+      "#F2CF63",
+      "#F6E3A1",
+      "#1F3A7A",
+      "#8CC63F",
+      "#9DBDF2",
+      "#A7ADB5",
+      "#222831"
+    ],
+    "currentIndex": 1
+  },
+  "createdAt": 1792800000000,
+  "lastEditedAt": 1792800000000,
+  "templates": [
+    {
+      "name": "companies exposed to factor",
+      "id": "tmpl:1792800000000",
+      "createdAt": 1792800000000,
+      "text": "companies exposed to $factor",
+      "cypher": "MATCH (c:CorporateEntity)-[r:SENSITIVE_TO]->(f:Factor) WHERE toLower(f.factor_name) CONTAINS toLower($factor) RETURN c, r, f",
+      "isUpdateQuery": null,
+      "hasCypherErrors": false,
+      "params": [
+        {
+          "name": "$factor",
+          "dataType": "String",
+          "collapsed": false,
+          "suggestionLabel": "Factor",
+          "suggestionProp": "factor_name",
+          "suggestionBoolean": false,
+          "cypher": null
+        }
+      ]
+    },
+    {
+      "name": "what drives company",
+      "id": "tmpl:1792800000001",
+      "createdAt": 1792800000001,
+      "text": "what drives $company",
+      "cypher": "MATCH (c:CorporateEntity)-[r:SENSITIVE_TO]->(f:Factor) WHERE toLower(c.display_name) CONTAINS toLower($company) OR toLower(c.id) = toLower($company) OPTIONAL MATCH (f)-[rep:REPRESENTS]->(n) RETURN c, r, f, rep, n",
+      "isUpdateQuery": null,
+      "hasCypherErrors": false,
+      "params": [
+        {
+          "name": "$company",
+          "dataType": "String",
+          "collapsed": false,
+          "suggestionLabel": "CorporateEntity",
+          "suggestionProp": "display_name",
+          "suggestionBoolean": false,
+          "cypher": null
+        }
+      ]
+    },
+    {
+      "name": "factors linked to commodity",
+      "id": "tmpl:1792800000002",
+      "createdAt": 1792800000002,
+      "text": "factors linked to $commodity",
+      "cypher": "MATCH (f:Factor)-[rep:REPRESENTS]->(n:Node) WHERE toLower(n.display_name) CONTAINS toLower($commodity) OPTIONAL MATCH (c:CorporateEntity)-[r:SENSITIVE_TO]->(f) RETURN n, rep, f, r, c",
+      "isUpdateQuery": null,
+      "hasCypherErrors": false,
+      "params": [
+        {
+          "name": "$commodity",
+          "dataType": "String",
+          "collapsed": false,
+          "suggestionLabel": null,
+          "suggestionProp": null,
+          "suggestionBoolean": false,
+          "cypher": null
+        }
+      ]
+    },
+    {
+      "name": "companies sharing drivers with company",
+      "id": "tmpl:1792800000003",
+      "createdAt": 1792800000003,
+      "text": "companies sharing drivers with $company",
+      "cypher": "MATCH (c:CorporateEntity)-[r1:SENSITIVE_TO]->(f:Factor)<-[r2:SENSITIVE_TO]-(peer:CorporateEntity) WHERE (toLower(c.display_name) CONTAINS toLower($company) OR toLower(c.id) = toLower($company)) AND peer <> c RETURN c, r1, f, r2, peer",
+      "isUpdateQuery": null,
+      "hasCypherErrors": false,
+      "params": [
+        {
+          "name": "$company",
+          "dataType": "String",
+          "collapsed": false,
+          "suggestionLabel": "CorporateEntity",
+          "suggestionProp": "display_name",
+          "suggestionBoolean": false,
+          "cypher": null
+        }
+      ]
+    },
+    {
+      "name": "evidence behind company",
+      "id": "tmpl:1792800000004",
+      "createdAt": 1792800000004,
+      "text": "evidence behind $company",
+      "cypher": "MATCH (c:CorporateEntity)-[h:HAS_FACTOR_SENSITIVITY]->(s:FactorSensitivitySnapshot)-[e:EVIDENCED_BY]->(d:SourceDocument) WHERE toLower(c.display_name) CONTAINS toLower($company) OR toLower(c.id) = toLower($company) RETURN c, h, s, e, d",
+      "isUpdateQuery": null,
+      "hasCypherErrors": false,
+      "params": [
+        {
+          "name": "$company",
+          "dataType": "String",
+          "collapsed": false,
+          "suggestionLabel": "CorporateEntity",
+          "suggestionProp": "display_name",
+          "suggestionBoolean": false,
+          "cypher": null
+        }
+      ]
+    },
+    {
+      "name": "negative drivers in the universe",
+      "id": "tmpl:1792800000005",
+      "createdAt": 1792800000005,
+      "text": "negative drivers in the universe",
+      "cypher": "MATCH (c:CorporateEntity)-[r:SENSITIVE_TO]->(f:Factor) WHERE r.impact_sign = 'negative' RETURN c, r, f",
+      "isUpdateQuery": null,
+      "hasCypherErrors": false,
+      "params": []
+    },
+    {
+      "name": "ecosystem of company",
+      "id": "tmpl:1792800000006",
+      "createdAt": 1792800000006,
+      "text": "ecosystem of $company",
+      "cypher": "MATCH (c:CorporateEntity)-[r]->(n) WHERE (toLower(c.display_name) CONTAINS toLower($company) OR toLower(c.id) = toLower($company)) AND type(r) IN ['SENSITIVE_TO','CONSUMES','CONSUMES_RESOURCE','GENERATES_REVENUE_FROM','OWNS_FACILITY','SUPPLIES_TO','SERVES_CUSTOMER_SEGMENT','SUBJECT_TO_REGIME','EXPOSED_TO_SHOCK'] OPTIONAL MATCH (n)-[rep:REPRESENTS]-(m) RETURN c, r, n, rep, m",
+      "isUpdateQuery": null,
+      "hasCypherErrors": false,
+      "params": [
+        {
+          "name": "$company",
+          "dataType": "String",
+          "collapsed": false,
+          "suggestionLabel": "CorporateEntity",
+          "suggestionProp": "display_name",
+          "suggestionBoolean": false,
+          "cypher": null
+        }
+      ]
+    }
+  ],
+  "sceneActions": [],
+  "hiddenRelationshipTypes": [],
+  "hiddenCategories": [],
+  "hideUncategorisedData": false,
+  "isAuto": false,
+  "parentPerspectiveId": null,
+  "version": "2.3.0"
+}

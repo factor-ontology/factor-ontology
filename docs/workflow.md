@@ -17,7 +17,7 @@ Example: after Q2 FY27 results (Oct–Nov 2026), build `quarters/FY27Q3/` from t
 
 ## Working in several chats at once
 
-Every chat writes to the same shared files: `registry/factors.jsonl`, `registry/entities.jsonl`, `registry/universe.jsonl`, `registry/outlook/<FYxxQn>.jsonl` and `sources/sources.jsonl`.
+Every chat writes to the same shared files: `registry/factors.jsonl`, `registry/entities.jsonl`, `registry/ecosystem.jsonl`, `registry/universe.jsonl`, `registry/outlook/<FYxxQn>.jsonl` and `sources/sources.jsonl`.
 
 1. Pull the latest `main` before starting.
 2. One branch and one pull request per company, or per batch.
@@ -30,11 +30,14 @@ Every chat writes to the same shared files: `registry/factors.jsonl`, `registry/
 
 Inputs from the user: last 4 concall transcripts, latest investor presentation(s), last annual numbers, any business-model note or sample report.
 
-1. **Pull** the repo. Check that the company isn't already in `companies/` or in an open pull request. Read `registry/factors.jsonl`, `registry/entities.jsonl`, `docs/record-templates.md`.
+1. **Pull** the repo. Check that the company isn't already in `companies/` or in an open pull request. Read `registry/factors.jsonl`, `registry/entities.jsonl`, `registry/ecosystem.jsonl`, `docs/record-templates.md`.
 2. **Log sources.** For each uploaded file, compute sha256. If it is already in `sources/sources.jsonl`, skip it. Otherwise add a `SourceDocument` record (`document_id` like `<entity_id>-<fyq>-<type>`).
 3. **Entity.** Write `companies/<entity_id>/entity.json` (NSE ticker, ISIN if known). `entity_id` is lowercase, e.g. `mtar_technologies`.
 4. **Financial base.** Write the last full fiscal year to `financials.jsonl` as a `CorporateFinancialProfileSnapshot` (annual; revenue and operating profit in INR crore), and name the profit measure used (see "Profit measure" below). Add the latest reported quarter as a second, quarterly snapshot.
-5. **Business model.** Write dated edges to `edges.jsonl`: key customers/suppliers (`SUPPLIES_TO`, with `volume_share` or revenue share), segments, inputs, regulatory exposure. External companies (e.g. Bloom Energy) go once into `registry/entities.jsonl` and are reused by every company.
+5. **Business model.** Write dated edges to `edges.jsonl`: key customers/suppliers (`SUPPLIES_TO`, with `volume_share` or revenue share), segments, inputs, regulatory exposure. Where nodes live:
+   - external companies (e.g. Bloom Energy) → `registry/entities.jsonl` (CorporateEntity only), written once and reused by every company;
+   - shared ecosystem nodes (commodities, raw materials, markets, customer segments, regulatory regimes, shocks, regions) → `registry/ecosystem.jsonl`; reuse an existing id (e.g. `soda_ash`) before adding one;
+   - nodes owned by this company (its plants, mines, brands, reportable segments) → `companies/<entity_id>/nodes.jsonl`.
 6. **Factors.** From what management repeatedly says moves revenue and margins:
    - Match against existing factor names **and aliases** first. Reuse when it is the same driver.
    - Genuinely new → add to `registry/factors.jsonl` with `status: "proposed"`, and a `REPRESENTS` edge to the node it measures where one exists. Qualitative factors also need `rise_means`.
@@ -46,6 +49,7 @@ Inputs from the user: last 4 concall transcripts, latest investor presentation(s
 10. **Build and check:** `python3 tools/build.py`. Fix all errors; explain any warnings left.
 11. **Pull request** on a branch `build/<entity_id>`, summary at the top (see "PR summary").
 12. **Hand over** (see "Finishing a chat").
+13. **After the merge: republish the dashboard** (see "Dashboard and graph").
 
 ## Update chat (each quarter, per company in the batch)
 
@@ -61,6 +65,7 @@ Inputs from the user: last 4 concall transcripts, latest investor presentation(s
    - `new` — newly identified factor
 7. **Outlooks** for the new quarter (shared outlooks only need writing once per quarter across all companies).
 8. **Build, check, PR** on branch `update/<FYxxQn>-<batch>`, then hand over.
+9. **After the merge: republish the dashboard** once for the batch (see "Dashboard and graph").
 
 Never edit a quarter folder after its PR is merged, except to add `actuals.jsonl`. Corrections to a signed-off view go in the next quarter with a note. The only other exception is a format-only migration in a Control PR that leaves every signed-off result unchanged and says so.
 
@@ -72,6 +77,17 @@ A chat is finished when it has given the user one of these:
 - **No access to GitHub:** say so plainly, then give a ZIP of every new or changed file in the repo's folder layout. List the shared files it touches, and give only the new records for those, so they can be added without overwriting other companies' work.
 
 If the user asks to push a model that a chat already built, do not rebuild it or change any numbers. Check whether it is merged, bring in the latest `main`, match factors, run the build and open the pull request.
+
+## Dashboard and graph
+
+Both are read-only copies of `main`; never edit data in them.
+
+- **Neo4j** refreshes itself: every merge to `main` runs `.github/workflows/neo4j-sync.yml` (build → wipe and reload → verify). Nothing to do in the chat. See `docs/graph.md`.
+- **Dashboard** (private claude.ai artifact; URL in `dashboard/artifact.json`): after the user merges the PR, in the same chat
+  1. `git checkout main && git pull`
+  2. `python3 tools/build.py && python3 tools/dashboard.py`
+  3. publish `build/dashboard.html` with the Artifact tool, passing `url` from `dashboard/artifact.json` and `capabilities: {"sample": {}}`, so the link stays the same.
+  If the merge happens later, the next chat that touches the repo does this first.
 
 ## Impact rules
 

@@ -1,0 +1,48 @@
+name: neo4j-sync
+# Keeps the Neo4j (AuraDB) copy identical to main: build, then wipe and reload, then verify.
+# Needs repository secrets NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD. Without them the job skips cleanly.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: neo4j-sync
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEO4J_URI: ${{ secrets.NEO4J_URI }}
+      NEO4J_USERNAME: ${{ secrets.NEO4J_USERNAME }}
+      NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -n "$NEO4J_URI" ] && [ -n "$NEO4J_USERNAME" ] && [ -n "$NEO4J_PASSWORD" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Neo4j sync skipped::Repository secrets NEO4J_URI / NEO4J_USERNAME / NEO4J_PASSWORD are not set."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install
+        if: steps.secrets.outputs.ok == 'true'
+        run: pip install -r requirements.txt
+      - name: Build
+        if: steps.secrets.outputs.ok == 'true'
+        run: python3 tools/build.py
+      - name: Export to Neo4j (full refresh)
+        if: steps.secrets.outputs.ok == 'true'
+        run: python3 tools/export_neo4j.py
+      - name: Verify
+        if: steps.secrets.outputs.ok == 'true'
+        run: python3 tools/neo4j_smoke.py
