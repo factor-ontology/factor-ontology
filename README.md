@@ -7,7 +7,7 @@ Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with
 ## Layout
 
 ```
-ontology/            ontology.json (catalog v0.5.0), ontology.schema.json, ontology.md (spec; factor layer = section 11)
+ontology/            ontology.json (catalog v0.5.1), ontology.schema.json, ontology.md (spec; factor layer = section 11)
 registry/
   factors.jsonl      master factor list, shared across companies (grows; never deleted, only retired)
   entities.jsonl     external companies: customers, suppliers, competitors (any market, listed or private)

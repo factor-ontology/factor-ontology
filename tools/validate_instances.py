@@ -213,6 +213,26 @@ def validate(data: repo_data.RepoData) -> Report:
         if r.folder_entity and d.get("entity_id") != r.folder_entity:
             rep.err(w, f"entity.json entity_id must equal folder name {r.folder_entity!r}")
 
+    # ---- financial base: one annual record per year, plus restatements that start in different quarters
+    bases = {}
+    for r in data.of("CorporateFinancialProfileSnapshot"):
+        d, w = r.data, r.where
+        eff = d.get("effective_from_quarter")
+        if d.get("snapshot_frequency") != "annual":
+            if "effective_from_quarter" in d:
+                rep.err(w, "effective_from_quarter is only for annual records")
+            continue
+        if "effective_from_quarter" in d and not (isinstance(eff, str) and QUARTER_RE.match(eff)):
+            rep.err(w, f"effective_from_quarter {eff!r} must look like FY27Q4")
+        key = (r.folder_entity, d.get("period_end_date"), eff)
+        if key in bases:
+            rep.err(w, f"second annual base for the same year (also at {bases[key]}): to restate it from a later "
+                       "quarter, set effective_from_quarter on the new record")
+        bases[key] = w
+    for (eid, end, eff), w in bases.items():
+        if eff and (eid, end, None) not in bases:
+            rep.warn(w, "restated base has no original record for that year; earlier quarters fall back to an older year")
+
     # ---- sources
     shas = Counter(r.data.get("sha256") for r in data.of("SourceDocument"))
     doc_ids = {r.data.get("document_id") for r in data.of("SourceDocument")}

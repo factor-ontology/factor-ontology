@@ -6,6 +6,7 @@ Builds a throwaway data folder, runs validation + build against it, and checks t
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -221,6 +222,33 @@ def main():
         put(dict(steel, ebitda_elasticity_high=0.1))
         res = run(root, "--check")
         check(res.returncode == 0 and "crosses zero" in res.stdout, "range crossing zero should warn, not fail")
+        # v0.5.1: a restated base applies from its quarter on; earlier quarters keep the original
+        orig, restated = by_id[f"fin:{E}:FY26"], by_id[f"fin:{E}:FY26:from-FY27Q4"]
+        q4 = {"fiscal_quarter_label": "FY27Q4", "period_start_date": "2027-01-01", "period_end_date": "2027-03-31"}
+        inr = dict(sens("inr_per_usd", "continuous", "elasticity_pct_per_1pct", revenue_elasticity=0.4,
+                        ebitda_elasticity=0.9), id=f"sens:{E}:inr_per_usd:FY27Q4", **q4)
+        for order in ([orig, restated], [restated, orig]):
+            put(steel, base=order)
+            write(root, f"companies/{E}/quarters/FY27Q4/factor_sensitivities.jsonl", [inr])
+            res = run(root)
+            check(res.returncode == 0, f"restated base should build:\n{res.stdout}\n{res.stderr}")
+            got = {x: json.loads((root / f"companies/{E}/quarters/{x}/aggregate_impact.json").read_text())
+                   for x in ("FY27Q3", "FY27Q4")}
+            check(got["FY27Q3"]["base_quarterly_revenue_inr_cr"] == 150.0
+                  and got["FY27Q3"]["net_ebitda_impact_pct"] == agg["net_ebitda_impact_pct"],
+                  "restated base changed an earlier quarter")
+            check((got["FY27Q4"]["base_quarterly_revenue_inr_cr"], got["FY27Q4"]["base_quarterly_ebitda_inr_cr"])
+                  == (125.0, 27.5), "restated base not used from its quarter")
+        for base, msg in [
+            ([orig, less(restated, "effective_from_quarter")], "two bases for one year should fail"),
+            ([orig, dict(restated, effective_from_quarter="Q4")], "bad effective_from_quarter should fail"),
+            ([orig, dict(by_id[f"fin:{E}:FY27Q2"], effective_from_quarter="FY27Q4")],
+             "effective_from_quarter on a quarterly record should fail"),
+        ]:
+            put(steel, base=base)
+            res = run(root, "--check")
+            check(res.returncode == 1 and "ERROR" in res.stdout, msg)
+        shutil.rmtree(root / f"companies/{E}/quarters/FY27Q4")
         q.write_text(plain)
         fin.write_text(plain_fin)
         fpath.write_text(fbase)
