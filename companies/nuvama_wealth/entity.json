@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "nuvama_wealth",
+  "entity_id": "nuvama_wealth",
+  "legal_name": "Nuvama Wealth Management Limited",
+  "short_name": "Nuvama",
+  "jurisdiction_iso": "IN",
+  "ticker": "NUVAMA",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.nuvama.com",
+  "fiscal_year_end_month": 3,
+  "source_name": "Nuvama Q2 FY27 investor presentation, US-dollar version at INR 91 (16 Nov 2026) p.1 (NSE symbol, BSE 543988, CIN L67110MH1993PLC344634); ISIN not in the uploaded documents, left blank",
+  "source_url": "doc://nuvama_wealth-fy27q2-presentation",
+  "as_of_date": "2026-11-16",
+  "confidence_score": 0.95
+}
