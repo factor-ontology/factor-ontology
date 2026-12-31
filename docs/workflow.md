@@ -99,6 +99,7 @@ Both are read-only copies of `main`; never edit data in them.
 
 - Rates use percentage points: `rbi_repo_rate` move 0.25 = 25 bps; elasticity is per 1 percentage point.
 - **Timing:** `expected_move_pct` compares the quarter's average with the previous quarter's average, not the end points. For slow effects such as loan repricing, record only what lands in the quarter and give the full-year effect in the rationale.
+- **Events without revenue:** for a refund, cost reversal or one-off cost use `impact_basis: "inr_crore_ebitda_only"`. `event_magnitude` is then the EBITDA amount (cost = negative) and there is no margin field.
 - **Signs:** a positive elasticity means the metric rises when the factor rises. Event magnitude is negative for losses (cancelled order, plant shutdown).
 - **Deriving elasticities:** show the arithmetic. Example: steel is 30% of revenue as raw material cost, EBITDA margin 20%, 50% pass-through with a lag → EBITDA elasticity ≈ −0.30 × 0.5 / 0.20 = −0.75.
 - **Qualitative factors:** `impact_direction` answers "if this factor rises, as `rise_means` defines it, does the company gain or lose?" It is not the outlook for the quarter. The build derives `qualitative_impact` (very_negative … very_positive) as exposure × move. Never write it by hand.

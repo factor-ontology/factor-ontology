@@ -122,8 +122,15 @@ def contribution(sens: dict, outlook: dict | None, base: FinancialBase) -> Contr
         frac = (sens.get("execution_profile") or {}).get(q, 0.0)
         c.probability, c.execution_fraction = prob, frac
         mag = sens["event_magnitude"]
-        margin = sens["event_ebitda_margin_pct"]
         basis = sens["impact_basis"]
+        if basis == "inr_crore_ebitda_only":  # cost reversal, refund or one-off cost: moves EBITDA, never revenue
+            c.revenue_impact_pct = 0.0
+            if base.q_ebitda:
+                c.ebitda_impact_pct = mag * frac * prob / base.q_ebitda * 100
+            else:
+                c.notes.append("no positive FY EBITDA base; EBITDA impact % not computed")
+            return c
+        margin = sens["event_ebitda_margin_pct"]
         if basis == "pct_of_last_fy_revenue":
             c.revenue_impact_pct = mag * frac * prob * 4
             amount = (mag / 100 * base.fy_revenue * frac * prob) if base.fy_revenue else None
