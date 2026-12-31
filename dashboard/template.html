@@ -366,6 +366,8 @@ function renderCompany() {
   fill($("co-chips"), 
     el("span", { class: "chip " + (n.rev < 0 ? "neg" : "pos") }, "Revenue ", el("b", { class: "num", text: fmt(n.rev) + "%" })),
     el("span", { class: "chip " + (n.eb < 0 ? "neg" : "pos") }, "EBITDA ", el("b", { class: "num", text: fmt(n.eb) + "%" })),
+    agg?.net_pat_impact_inr_cr != null && !n.changed ? el("span", { class: "chip " + (agg.net_pat_impact_inr_cr < 0 ? "neg" : "pos") }, "Earnings ", el("b", { class: "num", text: `₹${fmt(agg.net_pat_impact_inr_cr, 1)} cr` })) : null,
+    agg?.net_gnpa_change_pp != null && !n.changed ? el("span", { class: "chip " + (agg.net_gnpa_change_pp > 0 ? "neg" : "pos") }, "Gross NPA ", el("b", { class: "num", text: fmt(agg.net_gnpa_change_pp) + " pp" })) : null,
     agg ? el("span", { class: "chip", text: "qualitative " + (agg.qualitative_net_label || "none").replace("_", " ") }) : null,
     n.changed ? el("span", { class: "chip warn", text: "scenario applied" }) : null);
   $("co-sub").textContent = agg ? `Quarterly base: revenue ₹${agg.base_quarterly_revenue_inr_cr ?? "–"} cr, ${profitMeasure(c, q) || "EBITDA field"} ₹${agg.base_quarterly_ebitda_inr_cr ?? "–"} cr (last full FY ÷ 4). ${q}.${profitMeasure(c, q) ? "" : " Profit measure not named yet."}` : q;
@@ -427,7 +429,12 @@ function renderEvidence() {
     add("This quarter", words(s.applied_qualitative_move) || "no outlook");
     add("Rating", s.computed_qualitative_impact ? words(s.computed_qualitative_impact) + " (not summed)" : "not assessed");
   }
-  if (s.factor_type !== "qualitative") { add("Revenue impact", fmt(r.rev) + "%"); add("EBITDA impact", fmt(r.eb) + "%"); }
+  if (s.factor_type !== "qualitative") { add("Revenue impact", fmt(r.rev) + "%"); add("EBITDA impact", fmt(r.eb) + "%");
+    if (!r.changed) {
+      add("Earnings impact", s.computed_pat_impact_inr_cr != null ? `₹${fmt(s.computed_pat_impact_inr_cr)} cr${s.computed_pat_impact_pct != null ? ` (${fmt(s.computed_pat_impact_pct)}%)` : ""}` : "not recorded");
+      if (s.computed_credit_cost_inr_cr != null) add("Extra credit cost", `₹${fmt(s.computed_credit_cost_inr_cr)} cr`);
+      if (s.computed_gnpa_change_pp != null) add("Gross NPA change", fmt(s.computed_gnpa_change_pp) + " pp");
+    } }
   const act = D.actuals.find((a) => a.entity_id === c && a.factor_id === f && a.fiscal_quarter_label === q);
   if (act) {
     add("Actual move", act.actual_move_pct != null ? fmt(act.actual_move_pct, 1) + "%" : words(act.actual_qualitative_move));

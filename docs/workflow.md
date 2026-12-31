@@ -33,7 +33,7 @@ Inputs from the user: last 4 concall transcripts, latest investor presentation(s
 1. **Pull** the repo. Check that the company isn't already in `companies/` or in an open pull request. Read `registry/factors.jsonl`, `registry/entities.jsonl`, `registry/ecosystem.jsonl`, `docs/record-templates.md`.
 2. **Log sources.** For each uploaded file, compute sha256. If it is already in `sources/sources.jsonl`, skip it. Otherwise add a `SourceDocument` record (`document_id` like `<entity_id>-<fyq>-<type>`).
 3. **Entity.** Write `companies/<entity_id>/entity.json` (NSE ticker, ISIN if known). `entity_id` is lowercase, e.g. `mtar_technologies`.
-4. **Financial base.** Write the last full fiscal year to `financials.jsonl` as a `CorporateFinancialProfileSnapshot` (annual; revenue and operating profit in INR crore), and name the profit measure used (see "Profit measure" below). Add the latest reported quarter as a second, quarterly snapshot.
+4. **Financial base.** Write the last full fiscal year to `financials.jsonl` as a `CorporateFinancialProfileSnapshot` (annual; revenue and operating profit in INR crore), and name the profit measure used (see "Profit measure" below). Add PAT (`net_income`) and `effective_tax_rate_pct`; lenders also add gross and net NPA and credit cost. Add the latest reported quarter as a second, quarterly snapshot.
 5. **Business model.** Write dated edges to `edges.jsonl`: key customers/suppliers (`SUPPLIES_TO`, with `volume_share` or revenue share), segments, inputs, regulatory exposure. Where nodes live:
    - external companies (e.g. Bloom Energy) → `registry/entities.jsonl` (CorporateEntity only), written once and reused by every company;
    - shared ecosystem nodes (commodities, raw materials, markets, customer segments, regulatory regimes, shocks, regions) → `registry/ecosystem.jsonl`; reuse an existing id (e.g. `soda_ash`) before adding one;
@@ -129,12 +129,23 @@ For lenders, loan losses are not in this measure. Say so, and flag any factor th
 
 Do not change the measure in signed-off quarters. If a company was built on another measure, tell the user and make the change in the next forecast quarter: keep the old annual record in `financials.jsonl`, add a second one for the same year with `effective_from_quarter` set to that quarter, and mark the affected sensitivities `reweighted`.
 
+## Earnings and NPA
+
+For every numeric factor, also record what it does below operating profit (`ontology.md` section 11.11 has the fields and the formula):
+
+- **All companies:** interest, depreciation and other income. Record 0 if there is no effect.
+- **Lenders only:** extra credit cost, and the change in the gross NPA ratio in percentage points.
+- **Wealth and asset managers:** no NPA fields.
+
+The build then works out the change in earnings. Leave the field out only when it has not been studied; the total then stays blank and names the gap.
+
 ## PR summary (top of every pull request)
 
 ```
 <COMPANY> <FYxxQn>
 Factors: 9 (2 new, 1 reweighted, 5 unchanged, 1 retired); 1 new factor proposed for the registry
 Expected impact: revenue +2.4%, EBITDA −0.8% vs quarterly base; qualitative net positive (2+, 1−)
+Earnings: PAT +₹3.1 cr, +2.0% (lenders: also credit cost and gross NPA change; list factors with no earnings figure)
 Profit measure: EBITDA; base FY26 average quarter; latest quarter is 12% above base
 Key shifts: Bloom concentration 38% → 45% of revenue; steel elasticity cut after price pass-through clause
 Assumptions to check: <each assumed input, with its range>

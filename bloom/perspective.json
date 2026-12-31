@@ -1601,6 +1601,18 @@
           "dataType": "string"
         },
         {
+          "name": "below_ebitda_inr_cr",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "below_ebitda_inr_cr_per_1pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "calculation",
           "exclude": false,
           "isCaption": false,
@@ -1617,6 +1629,18 @@
           "exclude": false,
           "isCaption": false,
           "dataType": "number"
+        },
+        {
+          "name": "credit_cost_inr_cr",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "credit_cost_inr_cr_per_1pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
         },
         {
           "name": "display_name",
@@ -1698,6 +1722,18 @@
         },
         {
           "name": "fiscal_quarter_label",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "gnpa_change_pp",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "gnpa_change_pp_per_1pct",
           "exclude": false,
           "isCaption": false,
           "dataType": "string"
@@ -1995,6 +2031,12 @@
           "dataType": "string"
         },
         {
+          "name": "base_quarterly_pat_inr_cr",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "base_quarterly_revenue_inr_cr",
           "exclude": false,
           "isCaption": false,
@@ -2025,6 +2067,12 @@
           "dataType": "string"
         },
         {
+          "name": "earnings_missing_factor_ids",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "entity_id",
           "exclude": false,
           "isCaption": false,
@@ -2043,7 +2091,31 @@
           "dataType": "string"
         },
         {
+          "name": "net_credit_cost_inr_cr",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "net_ebitda_impact_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
+          "name": "net_gnpa_change_pp",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "net_pat_impact_inr_cr",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "net_pat_impact_pct",
           "exclude": false,
           "isCaption": false,
           "dataType": "number"
@@ -2347,6 +2419,12 @@
           "dataType": "number"
         },
         {
+          "name": "credit_cost",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "currency_iso",
           "exclude": false,
           "isCaption": false,
@@ -2377,6 +2455,12 @@
           "dataType": "string"
         },
         {
+          "name": "effective_tax_rate_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
           "name": "fiscal_quarter",
           "exclude": false,
           "isCaption": false,
@@ -2401,6 +2485,12 @@
           "dataType": "string"
         },
         {
+          "name": "gross_npa_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
+        },
+        {
           "name": "gross_profit",
           "exclude": false,
           "isCaption": false,
@@ -2417,6 +2507,12 @@
           "exclude": false,
           "isCaption": false,
           "dataType": "string"
+        },
+        {
+          "name": "net_npa_pct",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "number"
         },
         {
           "name": "period_end_date",

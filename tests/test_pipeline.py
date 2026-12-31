@@ -201,7 +201,9 @@ def main():
         check(res.returncode == 0, f"v0.5.0 templates should build:\n{res.stdout}\n{res.stderr}")
         check("not in ontology" not in res.stdout, f"templates use unknown properties:\n{res.stdout}")
         new = json.loads((root / f"companies/{E}/quarters/FY27Q3/aggregate_impact.json").read_text())
-        for k in ("net_revenue_impact_pct", "net_ebitda_impact_pct", "contributions", "qualitative_tally",
+        strip = lambda cs: [{k: v for k, v in c.items() if not k.startswith("pat_impact")} for c in cs]  # noqa: E731
+        check(strip(new["contributions"]) == agg["contributions"], "optional fields changed contributions")
+        for k in ("net_revenue_impact_pct", "net_ebitda_impact_pct", "qualitative_tally",
                   "base_quarterly_revenue_inr_cr"):
             check(new[k] == agg[k], f"optional fields changed aggregate {k}")
         con = duckdb.connect(str(root / "build/factor_ontology.duckdb"), read_only=True)
@@ -238,6 +240,73 @@ def main():
         put(dict(steel, ebitda_elasticity_high=0.1))
         res = run(root, "--check")
         check(res.returncode == 0 and "crosses zero" in res.stdout, "range crossing zero should warn, not fail")
+        # v0.6.0 earnings. Steel (user override, move -10%): EBITDA +6% of 30 = +1.8 cr, nothing below,
+        # tax 25% -> +1.35 cr = 9% of the PAT base of 15.
+        # INR: EBITDA -1.8% = -0.54; below 0.2 x -2 = -0.4 -> -0.705. Order: +1.2, below -1.0 x 0.2 x 0.8 -> +0.78. Net 1.425 = 9.5%.
+        def rewrite(**extra):
+            lines = [json.loads(x) for x in q.read_text().splitlines()]
+            q.write_text("\n".join(json.dumps({**x, **extra.get(x["factor_id"], {})}) for x in lines) + "\n")
+
+        def read_agg():
+            return json.loads((root / f"companies/{E}/quarters/FY27Q3/aggregate_impact.json").read_text())
+
+        put(steel)
+        run(root)
+        got = read_agg()
+        cs = {c["factor_id"]: c for c in got["contributions"]}
+        check(cs["steel_hrc_price"]["pat_impact_inr_cr"] == 1.35 and cs["steel_hrc_price"]["pat_impact_pct"] == 9.0,
+              f"steel earnings wrong: {cs['steel_hrc_price']}")
+        check(got["net_pat_impact_inr_cr"] is None
+              and got["earnings_missing_factor_ids"] == ["demo_customer_orders", "inr_per_usd"],
+              "partial earnings must leave the total blank and name the gaps")
+        rewrite(inr_per_usd={"below_ebitda_inr_cr_per_1pct": 0.2}, demo_customer_orders={"below_ebitda_inr_cr": -1.0})
+        res = run(root)
+        got = read_agg()
+        check(res.returncode == 0 and got["net_pat_impact_inr_cr"] == 1.425 and got["net_pat_impact_pct"] == 9.5,
+              f"net earnings wrong: {got.get('net_pat_impact_inr_cr')} {got.get('net_pat_impact_pct')}\n{res.stdout}")
+        check("net_gnpa_change_pp" not in got, "NPA shown for a non-lender")
+        full = q.read_text()
+        for pat in (-15.6, 5.0):  # loss-making, or PAT under 2% of revenue: rupees only
+            put(steel, base=[dict(by_id[f"fin:{E}:FY26"], net_income=pat)])
+            q.write_text(full)
+            check(run(root).returncode == 0 and read_agg()["net_pat_impact_inr_cr"] == 1.425
+                  and read_agg()["net_pat_impact_pct"] is None, f"% earnings should be blank for PAT {pat}")
+        lend = by_id["fin:demo_lender:FY26"]
+        for m in ("ebitda", "operating_profit_before_tax"):  # NPA is for lenders only, so not wealth managers
+            put(dict(steel, credit_cost_inr_cr_per_1pct=1.0), base=[dict(by_id[f"fin:{E}:FY26"], profit_measure=m)])
+            res = run(root, "--check")
+            check(res.returncode == 1 and "lenders only" in res.stdout, f"credit cost should fail for {m}")
+            put(steel, base=[dict(by_id[f"fin:{E}:FY26"], profit_measure=m, gross_npa_pct=1.0)])
+            check(run(root, "--check").returncode == 1, f"gross_npa_pct should fail for {m}")
+        for bad, msg in [(dict(steel, below_ebitda_inr_cr=1.0), "event field on a continuous factor should fail"),
+                         (dict(QUAL, below_ebitda_inr_cr_per_1pct=1.0), "earnings field on qualitative should fail"),
+                         (dict(steel, below_ebitda_inr_cr_per_1pct="0"), "text amount should fail")]:
+            put(bad)
+            check(run(root, "--check").returncode == 1, msg)
+        put(steel, base=[dict(by_id[f"fin:{E}:FY26"], effective_tax_rate_pct=125)])
+        check(run(root, "--check").returncode == 1, "tax rate over 100 should fail")
+
+        # lender template: collections +2% -> PPOP +1.5, credit cost -16, GNPA -0.5pp, PAT (1.5 + 16) x 0.75 = 13.125 cr
+        col = dict(by_id["sens:demo_lender:demo_collection_efficiency:FY27Q3"], evidence_document_ids=[])
+        L = "demo_lender"
+        write(root, f"companies/{L}/entity.json", [{"node_type": "CorporateEntity", "id": L, "entity_id": L,
+              "legal_name": "Demo Lender Ltd", "jurisdiction_iso": "IN", **PROV}], single=True)
+        write(root, f"companies/{L}/financials.jsonl", [lend])
+        write(root, f"companies/{L}/quarters/FY27Q3/factor_sensitivities.jsonl", [col])
+        write(root, f"companies/{L}/quarters/FY27Q3/factor_outlook.jsonl", [
+            outlook("demo_collection_efficiency", entity=L, expected_move_pct=2.0)])
+        fkeep = fpath.read_text()
+        fpath.write_text(fkeep + json.dumps(factor("demo_collection_efficiency", "Demo collection efficiency",
+                                                   "company_specific", "continuous", "%")) + "\n")
+        put(steel)
+        res = run(root)
+        check(res.returncode == 0 and "not in ontology" not in res.stdout, f"lender template should build:\n{res.stdout}")
+        got = json.loads((root / f"companies/{L}/quarters/FY27Q3/aggregate_impact.json").read_text())
+        check((got["net_pat_impact_inr_cr"], got["net_credit_cost_inr_cr"], got["net_gnpa_change_pp"],
+               got["net_pat_impact_pct"]) == (13.125, -16.0, -0.5, 17.5), f"lender earnings wrong: {got}")
+        shutil.rmtree(root / f"companies/{L}")
+        fpath.write_text(fkeep)
+
         # v0.5.2: an event that moves EBITDA but not revenue; amount 12 x 0.5 x 0.8 = 4.8 cr = 16% of the base of 30
         refund = by_id[f"sens:{E}:demo_duty_refund:FY27Q3"]
         ofile = q.parent / "factor_outlook.jsonl"
