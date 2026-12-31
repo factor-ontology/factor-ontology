@@ -1,5 +1,7 @@
 # Investment Ecosystem Ontology Specification
 
+> Version 0.6.0 (31 December 2026): earnings for every company, and NPA and credit cost for lenders, all optional. See section 11.11.
+>
 > Version 0.5.2 (31 December 2026): events that move operating profit but not revenue (`inr_crore_ebitda_only`). See section 11.3.
 >
 > Version 0.5.1 (31 December 2026): a restated annual base can start from a chosen quarter (`effective_from_quarter`). See section 11.6.
@@ -417,3 +419,40 @@ Every node and edge record carries `node_type` (or `edge_type`) plus the require
 - `coverage.jsonl`: `not_applicable` only, with a reason, and not for a factor that also has a sensitivity that quarter.
 
 None of these fields changes `aggregate_impact.json`. They reach the DuckDB file and the dashboard data.
+
+### 11.11 Earnings and asset quality (v0.6.0)
+
+Which results a company shows:
+
+| Business | Results |
+|---|---|
+| Most companies | Revenue, EBITDA, earnings (PAT) |
+| Wealth and asset managers | Revenue, operating profit before tax, earnings. No NPA fields, even with a lending book |
+| Lenders | Net income, pre-provision operating profit, credit cost, gross NPA, earnings |
+
+**Formula, per factor, INR crore for the quarter:**
+
+PAT change = (operating profit change + other pre-tax items below it − extra credit cost) × (1 − tax rate)
+
+**Annual financial record:** `net_income` (PAT) and `effective_tax_rate_pct` (tax ÷ profit before tax, excluding one-offs; give the calculation in `source_name`). Lenders add `gross_npa_pct`, `net_npa_pct` and `credit_cost` (INR crore for the year).
+
+**Sensitivity:**
+
+| Meaning | Continuous (per 1% move) | Event (whole event) |
+|---|---|---|
+| Interest, depreciation and other income between operating profit and tax, excluding credit cost; a gain is positive | `below_ebitda_inr_cr_per_1pct` | `below_ebitda_inr_cr` |
+| Extra loan losses, lenders only; a higher loss is positive | `credit_cost_inr_cr_per_1pct` | `credit_cost_inr_cr` |
+| Change in the gross NPA ratio in percentage points, lenders only | `gnpa_change_pp_per_1pct` | `gnpa_change_pp` |
+
+Amounts are for one quarter for continuous factors. For events they are spread by `execution_profile` and weighted by `probability`, like the event itself. A rate factor measured in percentage points is per 1 percentage point.
+
+**Rules**
+
+- Record **0** when a factor has no effect on a line. A missing field means "not recorded", and that factor gets no earnings figure.
+- Totals appear only when every summed factor has the figure. Otherwise the total is null and `earnings_missing_factor_ids` lists the gaps.
+- Earnings are always shown in INR crore. The percentage is left out when last year's PAT was negative or below 2% of revenue, because it would mislead.
+- For wealth managers and lenders, some interest or depreciation is already inside operating profit. Put only what falls below that measure in the below-EBITDA field.
+- Earnings changes are before minority interest. Where minorities own a large part of the business affected, say so in the rationale and the PR.
+- Do not count the same loss twice: interest reversed on bad loans is inside pre-provision operating profit; the provision is credit cost.
+- Qualitative factors carry none of these fields.
+- Existing signed-off quarters stay without earnings. The fields start in the next forecast quarter.

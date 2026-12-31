@@ -226,7 +226,37 @@ Plants, mines, brands and reportable segments that belong to one company.
   "currency_iso": "INR",
   "revenue": 600.0,
   "ebitda": 120.0,
+  "net_income": 60.0,
+  "effective_tax_rate_pct": 25.0,
   "profit_measure": "ebitda",
+  "fiscal_year": 2026,
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.7
+}
+```
+
+## Financial base: lender — `companies/<entity_id>/financials.jsonl`
+
+`gross_npa_pct`, `net_npa_pct` and `credit_cost` (INR crore for the year) are for lenders only.
+
+```json
+{
+  "node_type": "CorporateFinancialProfileSnapshot",
+  "id": "fin:demo_lender:FY26",
+  "snapshot_frequency": "annual",
+  "period_start_date": "2025-04-01",
+  "period_end_date": "2026-03-31",
+  "currency_iso": "INR",
+  "revenue": 1000.0,
+  "ebitda": 600.0,
+  "credit_cost": 200.0,
+  "net_income": 300.0,
+  "effective_tax_rate_pct": 25.0,
+  "gross_npa_pct": 3.2,
+  "net_npa_pct": 1.1,
+  "profit_measure": "pre_provision_operating_profit",
   "fiscal_year": 2026,
   "source_name": "synthetic test",
   "source_url": "test://",
@@ -328,7 +358,7 @@ For comparison only. The quarterly base used by the build stays the last full ye
 
 ## Sensitivity: continuous — `quarters/<FYxxQn>/factor_sensitivities.jsonl`
 
-`inputs` and the `_low` and `_high` fields are **new**. Low is the lower number, so for a cost it is the larger loss.
+`inputs` and the `_low` and `_high` fields are **new**. Low is the lower number, so for a cost it is the larger loss. `below_ebitda_inr_cr_per_1pct` is the pre-tax effect on interest, depreciation and other income for the quarter; write 0 when there is none.
 
 ```json
 {
@@ -351,6 +381,7 @@ For comparison only. The quarterly base used by the build stays the last full ye
   "ebitda_elasticity": -0.6,
   "ebitda_elasticity_low": -0.84,
   "ebitda_elasticity_high": -0.36,
+  "below_ebitda_inr_cr_per_1pct": 0.0,
   "inputs": [
     {
       "name": "steel_cost_share_of_revenue",
@@ -380,6 +411,42 @@ For comparison only. The quarterly base used by the build stays the last full ye
     "doc1"
   ],
   "evidence_locator": "p.3, p.7; concall 14:20",
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.5
+}
+```
+
+## Sensitivity: continuous, lender
+
+Lenders add `credit_cost_inr_cr_per_1pct` (higher loss = positive) and `gnpa_change_pp_per_1pct`. Other companies must not use them.
+
+```json
+{
+  "node_type": "FactorSensitivitySnapshot",
+  "id": "sens:demo_lender:demo_collection_efficiency:FY27Q3",
+  "snapshot_frequency": "quarterly",
+  "fiscal_quarter_label": "FY27Q3",
+  "period_start_date": "2026-10-01",
+  "period_end_date": "2026-12-31",
+  "entity_id": "demo_lender",
+  "factor_id": "demo_collection_efficiency",
+  "factor_type": "continuous",
+  "impact_basis": "elasticity_pct_per_1pct",
+  "change_classification": "new",
+  "review_status": "draft",
+  "rationale": "Better collections reverse less interest and need fewer provisions.",
+  "revenue_elasticity": 0.3,
+  "ebitda_elasticity": 0.5,
+  "below_ebitda_inr_cr_per_1pct": 0.0,
+  "credit_cost_inr_cr_per_1pct": -8.0,
+  "gnpa_change_pp_per_1pct": -0.25,
+  "calculation": "PPOP base 600/4 = 150. 1% better collections: PPOP +0.75 cr, credit cost -8 cr, tax 25% -> PAT (0.75 + 0 + 8) x 0.75 = +6.56 cr.",
+  "evidence_document_ids": [
+    "doc1"
+  ],
+  "evidence_locator": "p.12",
   "source_name": "synthetic test",
   "source_url": "test://",
   "as_of_date": "2026-10-15",

@@ -144,6 +144,35 @@ def check_elasticity_range(d, rep, where):
             rep.warn(where, f"{m} range {lo} to {hi} crosses zero: the direction is uncertain")
 
 
+LENDER_ONLY = [impact.EARNINGS_FIELDS[t][k] for t in ("continuous", "event") for k in ("loss", "gnpa")]
+EARNINGS_ALL = LENDER_ONLY + [impact.EARNINGS_FIELDS[t]["below"] for t in ("continuous", "event")]
+
+
+def check_earnings(d, base, rep, where):
+    """Optional earnings and asset-quality fields: right factor type, numeric, credit fields for lenders only."""
+    present = [k for k in EARNINGS_ALL if k in d]
+    if not present:
+        return
+    fields = impact.EARNINGS_FIELDS.get(d.get("factor_type"), {})
+    wrong = [k for k in present if k not in fields.values()]
+    if wrong:
+        rep.err(where, f"{wrong} do not belong on a {d.get('factor_type')} factor (allowed: {sorted(fields.values())})")
+        return
+    for k in present:
+        if not is_num(d[k]):
+            rep.err(where, f"{k} must be a number (record 0 when there is no effect)")
+    lender = [k for k in present if k in LENDER_ONLY]
+    if lender and not base.is_lender:
+        rep.err(where, f"{lender} are for lenders only: the financial base in effect needs profit_measure "
+                       f"{impact.LENDER_MEASURE}")
+    if base.is_lender:
+        missing = [k for k in fields.values() if k not in d]
+        if missing:
+            rep.warn(where, f"lender factor records some earnings fields but not {missing}; the total stays blank")
+    if fields.get("below") in d and base.tax_rate_pct is None:
+        rep.warn(where, "earnings cannot be computed: the annual base has no effective_tax_rate_pct")
+
+
 def ancestors(fid, parents):
     seen = []
     while fid in parents and parents[fid] and parents[fid] not in seen:
@@ -253,6 +282,20 @@ def validate(data: repo_data.RepoData) -> Report:
         if eff and (eid, end, None) not in bases:
             rep.warn(w, "restated base has no original record for that year; earlier quarters fall back to an older year")
 
+    fin_by_entity = defaultdict(list)
+    for r in data.of("CorporateFinancialProfileSnapshot"):
+        d, w = r.data, r.where
+        fin_by_entity[r.folder_entity].append(d)
+        tax = d.get("effective_tax_rate_pct")
+        if "effective_tax_rate_pct" in d and not (is_num(tax) and 0 <= tax < 100):
+            rep.err(w, "effective_tax_rate_pct must be a percentage from 0 to below 100, e.g. 25.2")
+        npa = [k for k in ("gross_npa_pct", "net_npa_pct", "credit_cost") if k in d]
+        if npa and d.get("profit_measure") != impact.LENDER_MEASURE:
+            rep.err(w, f"{npa} are for lenders only (profit_measure {impact.LENDER_MEASURE})")
+        for k in npa:
+            if not is_num(d[k]):
+                rep.err(w, f"{k} must be a number")
+
     # ---- sources
     shas = Counter(r.data.get("sha256") for r in data.of("SourceDocument"))
     doc_ids = {r.data.get("document_id") for r in data.of("SourceDocument")}
@@ -303,6 +346,8 @@ def validate(data: repo_data.RepoData) -> Report:
             rep.err(w, f"factor_type {ft!r} differs from registry ({f.get('factor_type')!r})")
         check_inputs(d, rts["sensitivity_input"], enums["input_status"], doc_ids, rep, w)
         check_elasticity_range(d, rep, w)
+        if q and QUARTER_RE.match(q):
+            check_earnings(d, impact.financial_base(fin_by_entity[d.get("entity_id")], q), rep, w)
         basis = d.get("impact_basis")
         num = lambda k: isinstance(d.get(k), (int, float))  # noqa: E731
         if ft == "continuous":

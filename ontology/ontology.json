@@ -1,6 +1,6 @@
 {
   "ontology_id": "investment_ecosystem_ontology",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "generated_on": "2026-10-18",
   "description": "Graph-database-agnostic ontology library for investment ecosystem analysis, with a factor-impact layer linking factors to company revenue and EBITDA by quarter.",
   "changelog": [
@@ -38,6 +38,11 @@
       "version": "0.5.2",
       "date": "2026-12-31",
       "summary": "New impact_basis inr_crore_ebitda_only for events that move operating profit but not revenue (refunds, cost reversals, one-off costs): event_magnitude is the EBITDA amount in INR crore and event_ebitda_margin_pct is not used. Existing records and results unchanged."
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-31",
+      "summary": "Optional earnings and asset-quality layer. CorporateFinancialProfileSnapshot gains effective_tax_rate_pct and, for lenders, gross_npa_pct, net_npa_pct and credit_cost. FactorSensitivitySnapshot gains below_ebitda_inr_cr_per_1pct (continuous) / below_ebitda_inr_cr (event) and, for lenders only, credit_cost_inr_cr_per_1pct / credit_cost_inr_cr and gnpa_change_pp_per_1pct / gnpa_change_pp. AggregateImpactSnapshot gains net earnings, credit cost and gross NPA change, written only when recorded. Existing records and results unchanged."
     }
   ],
   "design_choices": {
@@ -476,6 +481,10 @@
         "profit_measure",
         "ebit",
         "net_income",
+        "effective_tax_rate_pct",
+        "gross_npa_pct",
+        "net_npa_pct",
+        "credit_cost",
         "free_cash_flow",
         "capex",
         "cash",
@@ -1817,6 +1826,12 @@
         "event_magnitude",
         "event_ebitda_margin_pct",
         "execution_profile",
+        "below_ebitda_inr_cr_per_1pct",
+        "below_ebitda_inr_cr",
+        "credit_cost_inr_cr_per_1pct",
+        "credit_cost_inr_cr",
+        "gnpa_change_pp_per_1pct",
+        "gnpa_change_pp",
         "exposure_strength",
         "impact_direction",
         "lag_quarters",
@@ -1903,7 +1918,13 @@
         "base_quarterly_ebitda_inr_cr",
         "contributions",
         "computed_on",
-        "warnings"
+        "warnings",
+        "net_pat_impact_inr_cr",
+        "net_pat_impact_pct",
+        "base_quarterly_pat_inr_cr",
+        "net_credit_cost_inr_cr",
+        "net_gnpa_change_pp",
+        "earnings_missing_factor_ids"
       ],
       "provenance_required": true
     },

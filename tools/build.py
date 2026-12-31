@@ -46,6 +46,7 @@ def compute(data: repo_data.RepoData):
             contribs.append(c)
             rows.append({**s, "computed_revenue_impact_pct": c.revenue_impact_pct,
                          "computed_ebitda_impact_pct": c.ebitda_impact_pct,
+                         **{f"computed_{k}": getattr(c, k) for k in impact.EARNINGS_OUT},
                          "applied_expected_move_pct": c.expected_move_pct,
                          "applied_probability": c.probability,
                          "applied_execution_fraction": c.execution_fraction,
@@ -88,6 +89,8 @@ TABLE_COLUMNS = {
                       "exposure_strength": "VARCHAR", "applied_qualitative_move": "VARCHAR",
                       "computed_qualitative_impact": "VARCHAR",
                       "computed_revenue_impact_pct": "DOUBLE", "computed_ebitda_impact_pct": "DOUBLE",
+                      "computed_pat_impact_inr_cr": "DOUBLE", "computed_pat_impact_pct": "DOUBLE",
+                      "computed_credit_cost_inr_cr": "DOUBLE", "computed_gnpa_change_pp": "DOUBLE",
                       "change_classification": "VARCHAR", "confidence_score": "DOUBLE"},
     "outlooks": {"id": "VARCHAR", "entity_id": "VARCHAR", "factor_id": "VARCHAR", "fiscal_quarter_label": "VARCHAR",
                  "expected_move_pct": "DOUBLE", "probability": "DOUBLE"},
@@ -168,7 +171,11 @@ def build_duckdb(data, aggregates, rows, g, out: Path):
                s.ebitda_elasticity_high,
                s.impact_direction, s.exposure_strength, s.applied_qualitative_move AS qualitative_move,
                s.computed_qualitative_impact AS qualitative_impact,
-               s.computed_revenue_impact_pct, s.computed_ebitda_impact_pct, s.change_classification, s.confidence_score
+               s.computed_revenue_impact_pct, s.computed_ebitda_impact_pct,
+               TRY_CAST(s.computed_pat_impact_inr_cr AS DOUBLE) AS computed_pat_impact_inr_cr,
+               TRY_CAST(s.computed_pat_impact_pct AS DOUBLE) AS computed_pat_impact_pct,
+               TRY_CAST(s.computed_credit_cost_inr_cr AS DOUBLE) AS computed_credit_cost_inr_cr,
+               TRY_CAST(s.computed_gnpa_change_pp AS DOUBLE) AS computed_gnpa_change_pp, s.change_classification, s.confidence_score
         FROM sensitivities s LEFT JOIN factors f ON f.factor_id = s.factor_id
     """)
     con.close()
