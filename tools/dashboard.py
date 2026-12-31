@@ -17,6 +17,13 @@ from common import DATA_ROOT, ROOT  # noqa: E402
 
 TEMPLATE = ROOT / "dashboard" / "template.html"
 PLACEHOLDER = "/*__DASHBOARD_DATA__*/null"
+HEAD = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Factor Impact Console</title>
+<meta name="claude:search" content="Equity research dashboard for a universe of NSE-listed companies. Pick factors from a library, set how far each moves, and see the effect on revenue, operating profit, earnings and, for lenders, NPA. Also a heatmap of the approved forecast, with waterfall, calculation, evidence and actuals for each company.">
+<style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+"""
 
 KEEP = {
     "factors": ["id", "factor_name", "factor_category", "factor_type", "unit", "status", "description", "rise_means",
@@ -31,7 +38,9 @@ KEEP = {
                       "change_classification", "review_status", "rationale", "calculation", "previous_value_note",
                       "revenue_elasticity", "ebitda_elasticity", "event_magnitude", "event_ebitda_margin_pct",
                       "execution_profile", "revenue_elasticity_low", "revenue_elasticity_high", "ebitda_elasticity_low",
-                      "ebitda_elasticity_high", "inputs", "impact_direction", "exposure_strength",
+                      "ebitda_elasticity_high", "inputs", "below_ebitda_inr_cr_per_1pct", "below_ebitda_inr_cr",
+                      "credit_cost_inr_cr_per_1pct", "credit_cost_inr_cr", "gnpa_change_pp_per_1pct",
+                      "gnpa_change_pp", "impact_direction", "exposure_strength",
                       "applied_qualitative_move", "computed_qualitative_impact", "include_in_aggregate", "evidence_document_ids",
                       "evidence_locator", "confidence_score", "as_of_date", "computed_revenue_impact_pct",
                       "computed_ebitda_impact_pct", "computed_pat_impact_inr_cr", "computed_pat_impact_pct",
@@ -40,6 +49,7 @@ KEEP = {
                       "computation_notes"],
     "outlooks": ["id", "entity_id", "factor_id", "fiscal_quarter_label", "outlook_source", "expected_move_pct",
                  "probability", "rationale", "confidence_score"],
+    "bases": ["entity_id", "quarter", "q_revenue", "q_ebitda", "q_pat", "tax_rate_pct", "measure", "lender"],
     "aggregates": ["id", "entity_id", "fiscal_quarter_label", "net_revenue_impact_pct", "net_ebitda_impact_pct",
                    "net_pat_impact_inr_cr", "net_pat_impact_pct", "net_credit_cost_inr_cr", "net_gnpa_change_pp",
                    "earnings_missing_factor_ids", "qualitative_tally", "qualitative_net_label", "base_quarterly_revenue_inr_cr",
@@ -76,7 +86,8 @@ def render(data_path: Path, out_path: Path) -> Path:
     html = TEMPLATE.read_text()
     if PLACEHOLDER not in html:
         raise SystemExit(f"{TEMPLATE} lacks the data placeholder {PLACEHOLDER}")
-    out_path.write_text(html.replace(PLACEHOLDER, data))
+    html = html.replace("<title>Factor Impact Console</title>\n", "", 1).replace(PLACEHOLDER, data)
+    out_path.write_text(HEAD + html + "\n</body></html>\n")
     return out_path
 
 

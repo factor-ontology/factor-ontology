@@ -45,6 +45,7 @@ python3 tools/validate_instances.py     # all data vs ontology and factor rules
 python3 tools/build.py                  # validate, write aggregate_impact.json files, build DuckDB + dashboard data
 python3 tools/build.py --check          # same checks, writes nothing
 python3 tests/test_pipeline.py          # end-to-end test with hand-checked maths
+python3 tests/test_dashboard.py         # scenario arithmetic on the page = the build's (needs playwright)
 python3 tools/dashboard.py              # render build/dashboard.html (published as a private artifact)
 python3 tools/export_neo4j.py --dry-run # what would load into Neo4j (CI does the real export on merge)
 ```
