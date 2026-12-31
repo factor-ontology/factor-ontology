@@ -11,7 +11,7 @@
   "qualitative_tally": {
     "very_negative": 0,
     "negative": 2,
-    "neutral": 0,
+    "neutral": 1,
     "positive": 4,
     "very_positive": 0
   },
@@ -267,6 +267,21 @@
       "probability": null,
       "execution_fraction": null,
       "outlook_id": "out:shared:wealth_rm_talent_competition:FY27Q3",
+      "included": true
+    },
+    {
+      "factor_id": "west_asia_conflict",
+      "factor_type": "qualitative",
+      "revenue_impact_pct": null,
+      "ebitda_impact_pct": null,
+      "qualitative_impact": "neutral",
+      "impact_direction": "negative",
+      "exposure_strength": "low",
+      "qualitative_move": "flat",
+      "expected_move_pct": null,
+      "probability": null,
+      "execution_fraction": null,
+      "outlook_id": "out:shared:west_asia_conflict:FY27Q3",
       "included": true
     }
   ],
