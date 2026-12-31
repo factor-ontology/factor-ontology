@@ -1,5 +1,7 @@
 # Investment Ecosystem Ontology Specification
 
+> Version 0.5.2 (31 December 2026): events that move operating profit but not revenue (`inr_crore_ebitda_only`). See section 11.3.
+>
 > Version 0.5.1 (31 December 2026): a restated annual base can start from a chosen quarter (`effective_from_quarter`). See section 11.6.
 >
 > Version 0.5.0 (31 December 2026): section 11 adds input tags and ranges, a profit measure per business type, and coverage status, all optional. Sections 1–10 are unchanged. `ontology.json` holds the version number and the required fields.
@@ -325,6 +327,7 @@ The ecosystem nodes above describe *what a company is connected to*. The factor-
 |---|---|---|---|---|
 | `continuous` | `elasticity_pct_per_1pct` | `revenue_elasticity`, `ebitda_elasticity` | `expected_move_pct` | elasticity × expected move (% of quarterly base) |
 | `event` | `pct_of_last_fy_revenue` or `inr_crore` | `event_magnitude`, `event_ebitda_margin_pct`, `execution_profile` | `probability` | magnitude × share executing this quarter × probability, expressed as % of quarterly base |
+| `event`, no revenue | `inr_crore_ebitda_only` | `event_magnitude` (INR crore of EBITDA), `execution_profile`; no margin | `probability` | revenue 0; EBITDA = magnitude × share executing this quarter × probability, as % of quarterly EBITDA base |
 | `qualitative` | `qualitative_scale` | `impact_direction`, `exposure_strength` | `expected_qualitative_move` | **No number.** The build derives a label, counted in a separate tally and never summed with numbers. |
 
 **Qualitative factors** keep three things apart:
@@ -342,6 +345,8 @@ Actuals record `actual_qualitative_move` with `predicted_qualitative_impact` and
 **Quarterly base** = last full fiscal year revenue (or operating profit) ÷ 4, taken from the latest annual `CorporateFinancialProfileSnapshot` that ends before the quarter starts and is in effect for that quarter (section 11.6). Also store the latest reported quarter, and state in the PR how far it is from the base. For a fast-growing company the percentages overstate the effect on today's business.
 
 Event EBITDA impact = event revenue amount × `event_ebitda_margin_pct`, as % of quarterly EBITDA base.
+
+Use `inr_crore_ebitda_only` for a cost reversal, refund or one-off cost, e.g. a refund of duties booked in operating expenses. A gain is positive, a cost negative. A one-off booked in other income is outside operating profit (section 11.6): do not record it as an event; mention it in the PR.
 
 ### 11.4 Overlap rule
 

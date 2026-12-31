@@ -1,6 +1,6 @@
 {
   "ontology_id": "investment_ecosystem_ontology",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "generated_on": "2026-10-18",
   "description": "Graph-database-agnostic ontology library for investment ecosystem analysis, with a factor-impact layer linking factors to company revenue and EBITDA by quarter.",
   "changelog": [
@@ -33,6 +33,11 @@
       "version": "0.5.1",
       "date": "2026-12-31",
       "summary": "CorporateFinancialProfileSnapshot gains optional effective_from_quarter, so a restated annual base (for example a changed revenue or profit measure) applies from a chosen quarter and leaves earlier quarters on the original record. No existing record or result changes."
+    },
+    {
+      "version": "0.5.2",
+      "date": "2026-12-31",
+      "summary": "New impact_basis inr_crore_ebitda_only for events that move operating profit but not revenue (refunds, cost reversals, one-off costs): event_magnitude is the EBITDA amount in INR crore and event_ebitda_margin_pct is not used. Existing records and results unchanged."
     }
   ],
   "design_choices": {
@@ -245,6 +250,7 @@
       "elasticity_pct_per_1pct",
       "pct_of_last_fy_revenue",
       "inr_crore",
+      "inr_crore_ebitda_only",
       "qualitative_scale"
     ],
     "outlook_source": [

@@ -416,8 +416,8 @@ function renderEvidence() {
     add("Revenue elasticity", fmt(s.revenue_elasticity) + rng("revenue_elasticity")); add("EBITDA elasticity", fmt(s.ebitda_elasticity) + rng("ebitda_elasticity"));
     add("Expected move", r.move == null ? "no outlook" : fmt(r.move, 1) + "%" + (r.changed ? " (scenario)" : ""));
   } else if (s.factor_type === "event") {
-    add("Event size", s.impact_basis === "inr_crore" ? `₹${s.event_magnitude} cr` : `${s.event_magnitude}% of last FY revenue`);
-    add("Incremental EBITDA margin", s.event_ebitda_margin_pct + "%");
+    add("Event size", s.impact_basis === "inr_crore_ebitda_only" ? `₹${s.event_magnitude} cr of EBITDA, no revenue` : s.impact_basis === "inr_crore" ? `₹${s.event_magnitude} cr` : `${s.event_magnitude}% of last FY revenue`);
+    if (s.event_ebitda_margin_pct != null) add("Incremental EBITDA margin", s.event_ebitda_margin_pct + "%");
     add("Executes this quarter", s.applied_execution_fraction != null ? (s.applied_execution_fraction * 100).toFixed(0) + "%" : null);
     add("Probability", s.applied_probability);
     add("Execution profile", s.execution_profile ? Object.entries(s.execution_profile).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(" · ") : null);

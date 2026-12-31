@@ -423,6 +423,42 @@ For comparison only. The quarterly base used by the build stays the last full ye
 }
 ```
 
+## Sensitivity: event without revenue
+
+For a refund, cost reversal or one-off cost. `event_magnitude` is INR crore of EBITDA (cost = negative). Leave out `event_ebitda_margin_pct`.
+
+```json
+{
+  "node_type": "FactorSensitivitySnapshot",
+  "id": "sens:demo_engineering:demo_duty_refund:FY27Q3",
+  "snapshot_frequency": "quarterly",
+  "fiscal_quarter_label": "FY27Q3",
+  "period_start_date": "2026-10-01",
+  "period_end_date": "2026-12-31",
+  "entity_id": "demo_engineering",
+  "factor_id": "demo_duty_refund",
+  "factor_type": "event",
+  "impact_basis": "inr_crore_ebitda_only",
+  "change_classification": "new",
+  "review_status": "draft",
+  "rationale": "Refund of import duty that was booked in operating expenses. It lowers cost and adds no revenue.",
+  "event_magnitude": 12.0,
+  "execution_profile": {
+    "FY27Q3": 0.5,
+    "FY27Q4": 0.5
+  },
+  "calculation": "Refund claim INR 12 cr. FY27Q3 share 50% at probability 0.8 = INR 4.8 cr of EBITDA = 16.0% of the quarterly base of 30. Revenue 0.",
+  "evidence_document_ids": [
+    "doc1"
+  ],
+  "evidence_locator": "p.11",
+  "source_name": "synthetic test",
+  "source_url": "test://",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.6
+}
+```
+
 ## Sensitivity: qualitative
 
 Exposure only. `impact_direction` is `positive`, `negative` or `neutral` for a **rise** in the factor. For a two-sided factor, record the net direction and explain both sides in the rationale. `exposure_strength` is `low`, `medium` or `high`. Do not write `qualitative_impact`: the build derives it from this record and the outlook.

@@ -312,9 +312,13 @@ def validate(data: repo_data.RepoData) -> Report:
                 if not num(k):
                     rep.err(w, f"continuous factor needs numeric {k}")
         elif ft == "event":
-            if basis not in ("pct_of_last_fy_revenue", "inr_crore"):
-                rep.err(w, "event factors use impact_basis pct_of_last_fy_revenue or inr_crore")
-            for k in ("event_magnitude", "event_ebitda_margin_pct"):
+            ebitda_only = basis == "inr_crore_ebitda_only"
+            if basis not in ("pct_of_last_fy_revenue", "inr_crore", "inr_crore_ebitda_only"):
+                rep.err(w, "event factors use impact_basis pct_of_last_fy_revenue, inr_crore or inr_crore_ebitda_only")
+            if ebitda_only and "event_ebitda_margin_pct" in d:
+                rep.err(w, "inr_crore_ebitda_only events carry no event_ebitda_margin_pct: event_magnitude is the "
+                           "EBITDA amount itself")
+            for k in ("event_magnitude",) if ebitda_only else ("event_magnitude", "event_ebitda_margin_pct"):
                 if not num(k):
                     rep.err(w, f"event factor needs numeric {k}")
             prof = d.get("execution_profile")

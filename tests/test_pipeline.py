@@ -238,6 +238,31 @@ def main():
         put(dict(steel, ebitda_elasticity_high=0.1))
         res = run(root, "--check")
         check(res.returncode == 0 and "crosses zero" in res.stdout, "range crossing zero should warn, not fail")
+        # v0.5.2: an event that moves EBITDA but not revenue; amount 12 x 0.5 x 0.8 = 4.8 cr = 16% of the base of 30
+        refund = by_id[f"sens:{E}:demo_duty_refund:FY27Q3"]
+        ofile = q.parent / "factor_outlook.jsonl"
+        oplain, fnow = ofile.read_text(), fpath.read_text()
+        fpath.write_text(fnow + json.dumps(factor("demo_duty_refund", "Demo duty refund", "company_specific", "event",
+                                                  "INR crore EBITDA")) + "\n")
+        ofile.write_text(oplain + json.dumps(outlook("demo_duty_refund", entity=E, probability=0.8)) + "\n")
+        put(steel)
+        with_steel = q.read_text()
+        for sign in (1, -1):
+            q.write_text(with_steel + json.dumps(dict(refund, event_magnitude=sign * 12.0)) + "\n")
+            res = run(root)
+            check(res.returncode == 0, f"EBITDA-only event should build:\n{res.stdout}\n{res.stderr}")
+            got = json.loads((root / f"companies/{E}/quarters/FY27Q3/aggregate_impact.json").read_text())
+            check(got["net_revenue_impact_pct"] == agg["net_revenue_impact_pct"], "EBITDA-only event moved revenue")
+            check(abs(got["net_ebitda_impact_pct"] - agg["net_ebitda_impact_pct"] - sign * 16.0) < 1e-6,
+                  "EBITDA-only event impact wrong")
+        for bad, msg in [(dict(refund, event_ebitda_margin_pct=100.0), "EBITDA-only event with a margin should fail"),
+                         (less(refund, "event_magnitude"), "EBITDA-only event without amount should fail")]:
+            q.write_text(with_steel + json.dumps(bad) + "\n")
+            res = run(root, "--check")
+            check(res.returncode == 1 and "ERROR" in res.stdout, msg)
+        ofile.write_text(oplain)
+        fpath.write_text(fnow)
+
         # v0.5.1: a restated base applies from its quarter on; earlier quarters keep the original
         orig, restated = by_id[f"fin:{E}:FY26"], by_id[f"fin:{E}:FY26:from-FY27Q4"]
         q4 = {"fiscal_quarter_label": "FY27Q4", "period_start_date": "2027-01-01", "period_end_date": "2027-03-31"}
