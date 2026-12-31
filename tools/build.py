@@ -181,6 +181,20 @@ def build_duckdb(data, aggregates, rows, g, out: Path):
     con.close()
 
 
+def quarter_bases(data, aggregates):
+    """The base each company-quarter was computed on, so the page's scenario engine uses the same one."""
+    fin = defaultdict(list)
+    for r in data.of("CorporateFinancialProfileSnapshot"):
+        fin[r.folder_entity].append(r.data)
+    out = []
+    for a in aggregates:
+        b = impact.financial_base(fin[a["entity_id"]], a["fiscal_quarter_label"])
+        out.append({"entity_id": a["entity_id"], "quarter": a["fiscal_quarter_label"], "q_revenue": b.q_revenue,
+                    "q_ebitda": b.q_ebitda, "q_pat": b.q_pat, "tax_rate_pct": b.tax_rate_pct,
+                    "measure": b.profit_measure, "lender": b.is_lender})
+    return out
+
+
 def dashboard_payload(data, aggregates, rows, g):
     def clean(d):
         return {k: v for k, v in d.items() if k not in ("source_url", "sha256")}
@@ -200,6 +214,7 @@ def dashboard_payload(data, aggregates, rows, g):
         "coverage": [r.data for r in data.coverage],
         "outlooks": [r.data for r in data.of("FactorOutlookSnapshot")],
         "aggregates": aggregates,
+        "bases": quarter_bases(data, aggregates),
         "actuals": [r.data for r in data.of("FactorActualSnapshot")],
         "sources": [clean(r.data) for r in data.of("SourceDocument")],
         "graph_edges": [{k: v for k, v in e.items() if k not in ("source_url",)} for e in graph_edges],

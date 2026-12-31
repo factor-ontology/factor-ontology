@@ -77,7 +77,6 @@ td.cell button { width: 100%; height: 100%; border: 0; background: transparent; 
 td.cell.empty { background: var(--sunken); opacity: 0.45; }
 td.cell.na { background: var(--sunken); color: var(--muted); font-size: 0.7rem; }
 td.cell.sel button { outline: 2px solid var(--accent); outline-offset: -2px; }
-td.cell.changed button { text-decoration: underline dotted; }
 td.net { font-family: var(--font-data); font-weight: 600; padding: 0 8px; white-space: nowrap; text-align: right; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.75rem; color: var(--muted); align-items: center; }
 .ramp { width: 140px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--neg), var(--surface), var(--pos)); border: 1px solid var(--line); }
@@ -117,12 +116,30 @@ button.chip { cursor: pointer; }
 .empty-note { color: var(--muted); font-size: 0.86rem; }
 
 /* scenario */
-.sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 20px; }
-.sl { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
-.sl.changed { border-color: var(--accent); background: var(--accent-soft); }
-.sl .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.sl input[type=range] { width: 100%; accent-color: var(--accent); }
-.sl .who { font-size: 0.74rem; color: var(--faint); }
+.sc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px 20px; align-items: start; }
+.sc > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.sc .wide { grid-column: 1 / -1; }
+@media (max-width: 900px) { .sc { grid-template-columns: minmax(0, 1fr); } }
+.sc input[type=search], .sc input[type=text], .sc input[type=number], .sc select { border: 1px solid var(--line); background: var(--bg); border-radius: var(--r); padding: 8px 10px; min-width: 0; }
+.picker { display: flex; gap: 8px; } .picker input { flex: 1; } .picker select { flex: 0 1 45%; }
+.pick { max-height: 330px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+.pick label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 0.86rem; }
+.pick label:hover { background: var(--accent-soft); } .pick input { width: 17px; height: 17px; accent-color: var(--accent); }
+.pick .n { color: var(--muted); font-size: 0.76rem; white-space: nowrap; }
+.sl { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+.sl .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.sl .set { display: flex; gap: 10px; align-items: center; } .sl input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.sl input[type=number] { width: 84px; padding: 5px 8px; text-align: right; font-family: var(--font-data); }
+.sl .who { font-size: 0.78rem; color: var(--muted); }
+.btn.small { padding: 3px 10px; font-size: 0.78rem; }
+table.res { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+table.res th { text-align: right; font-weight: 600; color: var(--muted); font-size: 0.78rem; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+table.res td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.res th:first-child, table.res td:first-child { text-align: left; font-family: var(--font-body); position: sticky; left: 0; background: var(--surface); }
+table.res td small { display: block; color: var(--muted); font-size: 0.74rem; } table.res td.txt { font-family: var(--font-body); white-space: normal; text-align: left; min-width: 150px; }
+table.res button { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.up { color: var(--pos); } .down { color: var(--neg); }
+.save { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .save input { flex: 0 1 260px; }
 .btn { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 6px 12px; font-size: 0.85rem; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn:disabled { opacity: 0.5; cursor: default; }
@@ -160,11 +177,48 @@ svg.net .lnk.pos { stroke: var(--pos); } svg.net .lnk.neg { stroke: var(--neg); 
 
   <section class="strip" id="strip" aria-label="Universe summary"></section>
 
+  <section class="panel" aria-labelledby="h-sc">
+    <div class="panel-head">
+      <h2 id="h-sc">Scenario</h2>
+      <span class="muted">Your scenario never changes the approved forecast.</span>
+    </div>
+    <div class="sc">
+      <div>
+        <h3>1. Choose factors from the library</h3>
+        <div class="picker">
+          <input type="search" id="sc-find" placeholder="Search factors" aria-label="Search factors" autocomplete="off">
+          <select id="sc-cat" aria-label="Category"></select>
+        </div>
+        <div class="pick" id="sc-list"></div>
+      </div>
+      <div>
+        <div class="panel-head"><h3>2. Set how far each one moves</h3><button type="button" class="btn small" id="sc-clear">Clear all</button></div>
+        <p class="muted" id="sc-example" hidden style="margin:0">Example to start with. Change it or clear it.</p>
+        <div id="sc-cards" style="display:grid;gap:10px"></div>
+      </div>
+      <div class="wide">
+        <div class="panel-head"><h3>3. Effect on each company, for one quarter</h3>
+          <div class="seg" role="group" aria-label="What to show">
+            <button type="button" id="sc-only" aria-pressed="true">Chosen factors only</button>
+            <button type="button" id="sc-plus" aria-pressed="false">With the rest of the forecast</button>
+          </div></div>
+        <div class="scroll-x"><table class="res" id="sc-res"></table></div>
+        <div id="sc-gaps" class="muted" style="font-size:.84rem;display:grid;gap:4px"></div>
+        <div class="save" id="sc-save" hidden>
+          <input type="text" id="sc-name" maxlength="80" placeholder="Name this scenario" aria-label="Scenario name" autocomplete="off">
+          <button type="button" class="btn primary" id="sc-dosave">Save scenario</button>
+          <span class="muted" id="sc-msg" role="status"></span>
+        </div>
+        <div class="chips" id="sc-saved"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="h-heat">
     <div class="panel-head">
       <h2 id="h-heat">Universe heatmap</h2>
       <div class="legend"><span>Expected impact, % of quarterly base</span><span class="ramp" aria-hidden="true"></span>
-        <span>▲ ▼ ● qualitative rating (not summed)</span><span>? not assessed</span><span>n/a = checked, not applicable</span><span>grey blank = not studied (not zero impact)</span><span>dotted = moved by scenario</span></div>
+        <span>▲ ▼ ● qualitative rating (not summed)</span><span>? not assessed</span><span>n/a = checked, not applicable</span><span>grey blank = not studied (not zero impact)</span></div>
     </div>
     <div class="scroll-x"><table class="heat" id="heat"></table></div>
   </section>
@@ -196,15 +250,6 @@ svg.net .lnk.pos { stroke: var(--pos); } svg.net .lnk.neg { stroke: var(--neg); 
       <div id="ev"></div>
     </section>
   </div>
-
-  <section class="panel" aria-labelledby="h-sc">
-    <div class="panel-head">
-      <h2 id="h-sc">Scenario</h2>
-      <div class="controls"><span class="muted" id="sc-note"></span><button type="button" class="btn" id="sc-reset" disabled>Reset to outlook</button></div>
-    </div>
-    <p class="prose muted" style="margin:0">Move any continuous factor. Impacts recompute as elasticity × move for every company exposed to it. Event and qualitative factors keep their recorded values.</p>
-    <div class="sliders" id="sliders"></div>
-  </section>
 
   <section class="panel" aria-labelledby="h-ask">
     <div class="panel-head"><h2 id="h-ask">Ask about this data</h2><span class="muted" id="ask-state"></span></div>
@@ -265,29 +310,22 @@ function profitMeasure(eid, q) {
   return PROFIT[f?.profit_measure] || null;
 }
 
-const state = { quarter: startQuarter, metric: "ebitda", company: null, factor: null, moves: {} };
+const state = { quarter: startQuarter, metric: "ebitda", company: null, factor: null };
 try { const m = localStorage.getItem("fic.metric"); if (m === "revenue" || m === "ebitda") state.metric = m; } catch (e) {}
 
-/* ---------- impact engine (mirrors tools/impact.py for continuous factors) ---------- */
+/* ---------- recorded forecast ---------- */
 function rowsFor(q) { return D.sensitivities.filter((s) => s.fiscal_quarter_label === q); }
-function impact(s) {
-  const r = { rev: s.computed_revenue_impact_pct ?? null, eb: s.computed_ebitda_impact_pct ?? null, changed: false };
-  if (s.factor_type === "continuous" && Object.prototype.hasOwnProperty.call(state.moves, s.factor_id)) {
-    const m = state.moves[s.factor_id];
-    r.rev = (s.revenue_elasticity ?? 0) * m; r.eb = (s.ebitda_elasticity ?? 0) * m; r.changed = true; r.move = m;
-  } else if (s.factor_type === "continuous") r.move = s.applied_expected_move_pct;
-  return r;
-}
+const impact = (s) => ({ rev: s.computed_revenue_impact_pct ?? null, eb: s.computed_ebitda_impact_pct ?? null, move: s.applied_expected_move_pct });
 const included = (s) => s.included_in_aggregate !== false && s.change_classification !== "retired";
 const val = (s) => { const r = impact(s); return state.metric === "ebitda" ? r.eb : r.rev; };
 function net(eid, q) {
-  let rev = 0, eb = 0, tally = 0, nq = 0, changed = false;
+  let rev = 0, eb = 0, tally = 0, nq = 0;
   for (const s of rowsFor(q).filter((s) => s.entity_id === eid)) {
     if (!included(s)) continue;
     if (s.factor_type === "qualitative") { tally += QUAL[s.computed_qualitative_impact] ?? 0; nq++; continue; }
-    const r = impact(s); rev += r.rev ?? 0; eb += r.eb ?? 0; changed ||= r.changed;
+    const r = impact(s); rev += r.rev ?? 0; eb += r.eb ?? 0;
   }
-  return { rev, eb, tally, nq, changed };
+  return { rev, eb, tally, nq };
 }
 function shade(v, max) {
   if (v == null) return "var(--sunken)";
@@ -342,8 +380,8 @@ function renderHeat() {
         const na = coverage[c + "|" + f + "|" + q];
         if (!s && na) return el("td", { class: "cell na", title: `${coName(c)} · ${fName(f)}: not applicable. ${na.reason}`, text: "n/a" });
         if (!s) return el("td", { class: "cell empty", title: `${coName(c)} · ${fName(f)}: not studied`, "aria-label": "not studied" });
-        const isQ = s.factor_type === "qualitative", r = impact(s), v = val(s);
-        const cls = "cell" + (state.company === c && state.factor === f ? " sel" : "") + (r.changed ? " changed" : "");
+        const isQ = s.factor_type === "qualitative", v = val(s);
+        const cls = "cell" + (state.company === c && state.factor === f ? " sel" : "");
         const bg = isQ ? `color-mix(in oklab, ${QUAL[s.computed_qualitative_impact] > 0 ? "var(--pos)" : QUAL[s.computed_qualitative_impact] < 0 ? "var(--neg)" : "var(--neutral)"} 16%, var(--surface))` : shade(v, max);
         return el("td", { class: cls, style: `background:${bg}` },
           el("button", { type: "button", title: `${coName(c)} · ${fName(f)}`, onclick: () => select(c, f),
@@ -366,10 +404,9 @@ function renderCompany() {
   fill($("co-chips"), 
     el("span", { class: "chip " + (n.rev < 0 ? "neg" : "pos") }, "Revenue ", el("b", { class: "num", text: fmt(n.rev) + "%" })),
     el("span", { class: "chip " + (n.eb < 0 ? "neg" : "pos") }, "EBITDA ", el("b", { class: "num", text: fmt(n.eb) + "%" })),
-    agg?.net_pat_impact_inr_cr != null && !n.changed ? el("span", { class: "chip " + (agg.net_pat_impact_inr_cr < 0 ? "neg" : "pos") }, "Earnings ", el("b", { class: "num", text: `₹${fmt(agg.net_pat_impact_inr_cr, 1)} cr` })) : null,
-    agg?.net_gnpa_change_pp != null && !n.changed ? el("span", { class: "chip " + (agg.net_gnpa_change_pp > 0 ? "neg" : "pos") }, "Gross NPA ", el("b", { class: "num", text: fmt(agg.net_gnpa_change_pp) + " pp" })) : null,
-    agg ? el("span", { class: "chip", text: "qualitative " + (agg.qualitative_net_label || "none").replace("_", " ") }) : null,
-    n.changed ? el("span", { class: "chip warn", text: "scenario applied" }) : null);
+    agg?.net_pat_impact_inr_cr != null ? el("span", { class: "chip " + (agg.net_pat_impact_inr_cr < 0 ? "neg" : "pos") }, "Earnings ", el("b", { class: "num", text: `₹${fmt(agg.net_pat_impact_inr_cr, 1)} cr` })) : null,
+    agg?.net_gnpa_change_pp != null ? el("span", { class: "chip " + (agg.net_gnpa_change_pp > 0 ? "neg" : "pos") }, "Gross NPA ", el("b", { class: "num", text: fmt(agg.net_gnpa_change_pp) + " pp" })) : null,
+    agg ? el("span", { class: "chip", text: "qualitative " + (agg.qualitative_net_label || "none").replace("_", " ") }) : null);
   $("co-sub").textContent = agg ? `Quarterly base: revenue ₹${agg.base_quarterly_revenue_inr_cr ?? "–"} cr, ${profitMeasure(c, q) || "EBITDA field"} ₹${agg.base_quarterly_ebitda_inr_cr ?? "–"} cr (last full FY ÷ 4). ${q}.${profitMeasure(c, q) ? "" : " Profit measure not named yet."}` : q;
 
   const numeric = rows.filter((s) => s.factor_type !== "qualitative" && included(s))
@@ -416,7 +453,7 @@ function renderEvidence() {
   if (s.factor_type === "continuous") {
     const rng = (m) => s[m + "_low"] != null && s[m + "_high"] != null ? ` (range ${fmt(s[m + "_low"])} to ${fmt(s[m + "_high"])})` : "";
     add("Revenue elasticity", fmt(s.revenue_elasticity) + rng("revenue_elasticity")); add("EBITDA elasticity", fmt(s.ebitda_elasticity) + rng("ebitda_elasticity"));
-    add("Expected move", r.move == null ? "no outlook" : fmt(r.move, 1) + "%" + (r.changed ? " (scenario)" : ""));
+    add("Expected move", r.move == null ? "no outlook" : fmt(r.move, 1) + "%");
   } else if (s.factor_type === "event") {
     add("Event size", s.impact_basis === "inr_crore_ebitda_only" ? `₹${s.event_magnitude} cr of EBITDA, no revenue` : s.impact_basis === "inr_crore" ? `₹${s.event_magnitude} cr` : `${s.event_magnitude}% of last FY revenue`);
     if (s.event_ebitda_margin_pct != null) add("Incremental EBITDA margin", s.event_ebitda_margin_pct + "%");
@@ -430,11 +467,10 @@ function renderEvidence() {
     add("Rating", s.computed_qualitative_impact ? words(s.computed_qualitative_impact) + " (not summed)" : "not assessed");
   }
   if (s.factor_type !== "qualitative") { add("Revenue impact", fmt(r.rev) + "%"); add("EBITDA impact", fmt(r.eb) + "%");
-    if (!r.changed) {
-      add("Earnings impact", s.computed_pat_impact_inr_cr != null ? `₹${fmt(s.computed_pat_impact_inr_cr)} cr${s.computed_pat_impact_pct != null ? ` (${fmt(s.computed_pat_impact_pct)}%)` : ""}` : "not recorded");
-      if (s.computed_credit_cost_inr_cr != null) add("Extra credit cost", `₹${fmt(s.computed_credit_cost_inr_cr)} cr`);
-      if (s.computed_gnpa_change_pp != null) add("Gross NPA change", fmt(s.computed_gnpa_change_pp) + " pp");
-    } }
+    add("Earnings impact", s.computed_pat_impact_inr_cr != null ? `₹${fmt(s.computed_pat_impact_inr_cr)} cr${s.computed_pat_impact_pct != null ? ` (${fmt(s.computed_pat_impact_pct)}%)` : ""}` : "not recorded");
+    if (s.computed_credit_cost_inr_cr != null) add("Extra credit cost", `₹${fmt(s.computed_credit_cost_inr_cr)} cr`);
+    if (s.computed_gnpa_change_pp != null) add("Gross NPA change", fmt(s.computed_gnpa_change_pp) + " pp");
+  }
   const act = D.actuals.find((a) => a.entity_id === c && a.factor_id === f && a.fiscal_quarter_label === q);
   if (act) {
     add("Actual move", act.actual_move_pct != null ? fmt(act.actual_move_pct, 1) + "%" : words(act.actual_qualitative_move));
@@ -502,31 +538,203 @@ function renderNetwork(c) {
 }
 
 /* ---------- scenario ---------- */
-function renderSliders() {
-  const q = state.quarter, rows = rowsFor(q).filter((s) => s.factor_type === "continuous");
-  const fids = [...new Set(rows.map((s) => s.factor_id))].sort((a, b) => fName(a).localeCompare(fName(b)));
-  const base = (f) => { const s = rows.find((x) => x.factor_id === f && x.applied_expected_move_pct != null); return s ? s.applied_expected_move_pct : 0; };
-  fill($("sliders"), ...fids.map((f) => {
-    const cur = Object.prototype.hasOwnProperty.call(state.moves, f) ? state.moves[f] : base(f);
-    const lim = Math.max(30, Math.ceil(Math.abs(base(f)) / 10) * 10 + 10);
-    const out = el("b", { class: "num", text: fmt(cur, 1) + "%" });
-    const who = rows.filter((s) => s.factor_id === f).map((s) => coName(s.entity_id));
-    const input = el("input", { type: "range", id: "sl-" + f, min: -lim, max: lim, step: 0.5, value: cur, "aria-label": fName(f) + " expected move, %" });
-    input.addEventListener("input", () => { state.moves[f] = +input.value; out.textContent = fmt(+input.value, 1) + "%"; box.classList.toggle("changed", +input.value !== base(f)); refresh(false); });
-    const box = el("div", { class: "sl" + (cur !== base(f) ? " changed" : "") },
-      el("div", { class: "row" }, el("span", { text: fName(f) }), out),
-      input,
-      el("div", { class: "row" }, el("span", { class: "who", text: "Outlook " + fmt(base(f), 1) + "% · " + who.join(", ") }),
-        el("button", { type: "button", class: "btn", style: "padding:1px 8px;font-size:.75rem", onclick: () => { delete state.moves[f]; renderSliders(); refresh(false); }, text: "reset" })));
-    return box;
+// each company answers with its latest approved model, so companies on different quarters can be compared
+const QMOVES = ["strong_fall", "fall", "flat", "rise", "strong_rise"], QM = { strong_fall: -2, fall: -1, flat: 0, rise: 1, strong_rise: 2 };
+const QLABEL = { "-2": "very_negative", "-1": "negative", 0: "neutral", 1: "positive", 2: "very_positive" };
+const MEASURE = { ebitda: "EBITDA", pre_provision_operating_profit: "pre-provision operating profit", operating_profit_before_tax: "operating profit before tax" };
+const allCos = [...new Set(D.sensitivities.map((s) => s.entity_id))].sort((a, b) => coName(a).localeCompare(coName(b)));
+const lastQ = Object.fromEntries(allCos.map((c) => [c, D.sensitivities.filter((s) => s.entity_id === c).map((s) => s.fiscal_quarter_label).sort((a, b) => qkey(b) - qkey(a))[0]]));
+const model = Object.fromEntries(allCos.map((c) => [c, D.sensitivities.filter((s) => s.entity_id === c && s.fiscal_quarter_label === lastQ[c] && s.change_classification !== "retired")]));
+const bases = Object.fromEntries((D.bases || []).map((b) => [b.entity_id + "|" + b.quarter, b]));
+const usedBy = (f) => allCos.filter((c) => model[c].some((s) => s.factor_id === f));
+const isPP = (f) => /percentage.?point/i.test(factors[f]?.unit || "") || /move\w*( is)? in percentage points/i.test(factors[f]?.description || "");
+const sc = { items: {}, plus: false, example: false };
+
+// what the approved forecast assumes, as scenario settings
+function outlookOf(s) {
+  if (s.factor_type === "continuous") return { move: s.applied_expected_move_pct ?? null };
+  if (s.factor_type === "event") return { prob: s.applied_probability ?? 1, share: s.applied_execution_fraction ?? 0 };
+  return { q: s.applied_qualitative_move || null };
+}
+// mirrors tools/impact.py: contribution() and add_earnings()
+function effect(s, set) {
+  const b = bases[s.entity_id + "|" + s.fiscal_quarter_label] || {}, r = { rev: null, eb: null, pat: null, loss: null, npa: null, lo: null, hi: null };
+  let scale, below, loss, npa;
+  if (s.factor_type === "continuous") {
+    if (set.move == null) return r;
+    scale = set.move; r.rev = s.revenue_elasticity * scale; r.eb = s.ebitda_elasticity * scale;
+    if (s.ebitda_elasticity_low != null && s.ebitda_elasticity_high != null) { const x = [s.ebitda_elasticity_low * scale, s.ebitda_elasticity_high * scale]; r.lo = Math.min(...x); r.hi = Math.max(...x); }
+    [below, loss, npa] = [s.below_ebitda_inr_cr_per_1pct, s.credit_cost_inr_cr_per_1pct, s.gnpa_change_pp_per_1pct];
+  } else {
+    scale = set.prob * set.share; let amt;
+    if (s.impact_basis === "inr_crore_ebitda_only") { r.rev = 0; if (b.q_ebitda) r.eb = s.event_magnitude * scale / b.q_ebitda * 100; }
+    else {
+      if (s.impact_basis === "pct_of_last_fy_revenue") { r.rev = s.event_magnitude * scale * 4; amt = b.q_revenue ? s.event_magnitude / 100 * b.q_revenue * 4 * scale : null; }
+      else { amt = s.event_magnitude * scale; if (b.q_revenue) r.rev = amt / b.q_revenue * 100; }
+      if (amt != null && b.q_ebitda) r.eb = amt * s.event_ebitda_margin_pct / 100 / b.q_ebitda * 100;
+    }
+    [below, loss, npa] = [s.below_ebitda_inr_cr, s.credit_cost_inr_cr, s.gnpa_change_pp];
+  }
+  if (loss != null) r.loss = loss * scale;
+  if (npa != null) r.npa = npa * scale;
+  if (below != null && !(b.lender && loss == null) && b.tax_rate_pct != null && r.eb != null && b.q_ebitda)
+    r.pat = (r.eb / 100 * b.q_ebitda + below * scale - (r.loss || 0)) * (1 - b.tax_rate_pct / 100);
+  return r;
+}
+const rating = (s, q) => q == null ? null : QLABEL[Math.max(-2, Math.min(2, ({ positive: 1, negative: -1 }[s.impact_direction] || 0) * QM[q]))];
+
+function company(c) {
+  const b = bases[c + "|" + lastQ[c]] || {}, chosen = model[c].filter((s) => sc.items[s.factor_id]);
+  const out = { c, b, chosen, ratings: [], notes: [], n: 0 }, sum = { rev: 0, eb: 0, pat: 0, loss: 0, npa: 0, lo: 0, hi: 0 }, miss = new Set();
+  for (const s of model[c]) {
+    const mine = sc.items[s.factor_id];
+    if (!mine && !sc.plus) continue;
+    if (s.factor_type === "qualitative") { if (mine) out.ratings.push([s, rating(s, mine.q)]); continue; }
+    if (s.included_in_aggregate === false) {
+      if (sc.plus) { if (mine) out.notes.push(`${fName(s.factor_id)} is left out here: its effect is already inside another factor.`); continue; }
+      out.notes.push(chosen.filter((x) => x.factor_type !== "qualitative").length > 1 ? `${fName(s.factor_id)} overlaps another factor in the model; check it is not counted twice.` : `${fName(s.factor_id)} overlaps another factor in the full forecast.`);
+    }
+    const set = mine || outlookOf(s); if (!mine && set.move == null && s.factor_type === "continuous") continue;
+    const e = effect(s, set); out.n++;
+    for (const k of Object.keys(sum)) e[k] == null ? miss.add(k) : sum[k] += e[k];
+    if (mine && (s.confidence_score ?? 1) < 0.5) out.low = true;
+  }
+  for (const k of Object.keys(sum)) out[k] = out.n && !miss.has(k) ? sum[k] : null;
+  return out;
+}
+
+function defaults(f) {
+  const s = usedBy(f).map((c) => model[c].find((x) => x.factor_id === f)).sort((a, b) => qkey(b.fiscal_quarter_label) - qkey(a.fiscal_quarter_label))[0];
+  const t = factors[f]?.factor_type;
+  if (s) { const o = outlookOf(s); return t === "continuous" ? { move: o.move ?? 0 } : t === "event" ? o : { q: o.q || "flat" }; }
+  return t === "continuous" ? { move: 0 } : t === "event" ? { prob: 1, share: 1 } : { q: "flat" };
+}
+function valid(f, v) {   // saved scenarios are read back as data: accept only settings this factor can take
+  const t = factors[f]?.factor_type, num = (x, lo, hi) => typeof x === "number" && Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : null;
+  if (!t || !v || typeof v !== "object") return null;
+  if (t === "continuous") { const m = num(v.move, -100, 200); return m == null ? null : { move: m }; }
+  if (t === "event") { const p = num(v.prob, 0, 1), h = num(v.share, 0, 1); return p == null || h == null ? null : { prob: p, share: h }; }
+  return QMOVES.includes(v.q) ? { q: v.q } : null;
+}
+function loadItems(raw, plus) {
+  sc.items = {}; for (const [f, v] of Object.entries(raw || {})) { const ok = valid(f, v); if (ok) sc.items[f] = ok; }
+  sc.plus = !!plus; sc.example = false; renderPick(); renderCards(); renderResults();
+}
+
+function renderPick() {
+  const find = $("sc-find").value.trim().toLowerCase(), cat = $("sc-cat").value;
+  const list = D.factors.filter((f) => !["rejected", "retired"].includes(f.status) && (!cat || f.factor_category === cat) &&
+    (!find || [f.factor_name, f.description, ...(f.aliases || [])].join(" ").toLowerCase().includes(find)))
+    .sort((a, b) => usedBy(b.id).length - usedBy(a.id).length || a.factor_name.localeCompare(b.factor_name));
+  fill($("sc-list"), ...list.map((f) => { const n = usedBy(f.id).length;
+    return el("label", { title: f.description || "" }, el("input", { type: "checkbox", id: "pick-" + f.id, checked: !!sc.items[f.id], onchange: (e) => {
+      if (e.target.checked) sc.items[f.id] = defaults(f.id); else delete sc.items[f.id]; sc.example = false; renderCards(); renderResults(); } }),
+      el("span", { text: f.factor_name }), el("span", { class: "n", text: n ? `${n} ${n > 1 ? "companies" : "company"}` : "none yet" })); }));
+  if (!list.length) fill($("sc-list"), el("p", { class: "empty-note", style: "padding:0 12px", text: "No factor matches. Try another word or category." }));
+}
+
+function renderCards() {
+  $("sc-example").hidden = !sc.example; $("sc-clear").disabled = !Object.keys(sc.items).length;
+  const touch = () => { sc.example = false; $("sc-example").hidden = true; renderResults(); };
+  const slider = (id, label, v, lo, hi, step, unit, set) => {
+    const r = el("input", { type: "range", id: id + "-r", min: lo, max: hi, step, value: v, "aria-label": label }), n = el("input", { type: "number", id: id + "-n", min: lo, max: hi, step, value: v, "aria-label": `${label}, ${unit}` });
+    r.addEventListener("input", () => { n.value = r.value; set(+r.value); touch(); });
+    n.addEventListener("input", () => { const x = Math.max(lo, Math.min(hi, +n.value)); if (n.value === "" || Number.isNaN(x)) return; r.value = x; set(x); touch(); });
+    n.addEventListener("change", () => { n.value = r.value; });
+    return el("div", { class: "set" }, r, n, el("span", { class: "muted", text: unit }));
+  };
+  fill($("sc-cards"), ...Object.keys(sc.items).map((f) => {
+    const fac = factors[f], it = sc.items[f], d = defaults(f), who = usedBy(f), t = fac.factor_type;
+    const base = !who.length ? "" : t === "continuous" ? `Forecast: ${fmt(d.move, 1)}${isPP(f) ? " pp" : "%"}` : t === "event" ? `Forecast: ${Math.round(d.prob * 100)}% likely, ${Math.round(d.share * 100)}% of it lands in the quarter` : `Forecast: ${words(d.q)}`;
+    const pp = isPP(f);
+    return el("div", { class: "sl" },
+      el("div", { class: "row" }, el("b", { text: fac.factor_name }), el("button", { type: "button", class: "btn small", "aria-label": "Remove " + fac.factor_name, text: "Remove", onclick: () => { delete sc.items[f]; sc.example = false; renderPick(); renderCards(); renderResults(); } })),
+      t === "continuous" ? slider("mv-" + f, fac.factor_name + " move", it.move, pp ? -5 : -50, pp ? 5 : 50, pp ? 0.05 : 0.5, pp ? "pp" : "%", (x) => { it.move = x; })
+        : t === "event" ? el("div", { style: "display:grid;gap:4px" }, el("span", { class: "who", text: "Chance it happens" }), slider("pr-" + f, "Chance it happens", Math.round(it.prob * 100), 0, 100, 5, "%", (x) => { it.prob = x / 100; }),
+          el("span", { class: "who", text: "Share of it that lands in the quarter" }), slider("sh-" + f, "Share in the quarter", Math.round(it.share * 100), 0, 100, 1, "%", (x) => { it.share = x / 100; }))
+        : (() => { const s = el("select", { id: "ql-" + f, "aria-label": fac.factor_name + " this quarter" }, QMOVES.map((q) => el("option", { value: q, text: words(q)[0].toUpperCase() + words(q).slice(1), selected: q === it.q }))); s.addEventListener("change", () => { it.q = s.value; touch(); }); return s; })(),
+      fac.rise_means ? el("span", { class: "who", text: "A rise means: " + fac.rise_means }) : fac.description ? el("span", { class: "who", text: fac.description }) : null,
+      el("span", { class: "who", text: [base, who.length ? who.map(coName).join(", ") : "No company model uses this factor yet"].filter(Boolean).join(" · ") }));
   }));
-  if (!fids.length) $("sliders").append(el("p", { class: "empty-note", text: "No continuous factors in this quarter." }));
+  if (!Object.keys(sc.items).length) fill($("sc-cards"), el("p", { class: "empty-note", text: "Tick one or more factors in the library." }));
 }
-function scenarioNote() {
-  const n = Object.keys(state.moves).length;
-  $("sc-note").textContent = n ? `${n} factor${n > 1 ? "s" : ""} moved from outlook` : "Showing recorded outlook";
-  $("sc-reset").disabled = !n;
+
+const cls = (v, bad) => v == null || Math.abs(v) < 0.005 ? "" : (v > 0) !== !!bad ? "up" : "down";
+const rs = (v) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + "₹" + Math.abs(v).toFixed(1) + " cr";
+function renderResults() {
+  $("sc-only").setAttribute("aria-pressed", !sc.plus); $("sc-plus").setAttribute("aria-pressed", sc.plus);
+  const picked = Object.keys(sc.items), rows = allCos.map(company).filter((r) => r.chosen.length).sort((a, b) => Math.abs(b.eb ?? 0) - Math.abs(a.eb ?? 0));
+  const lender = rows.some((r) => r.b.lender);
+  if (!rows.length) fill($("sc-res"), el("caption", { class: "empty-note", style: "text-align:left", text: picked.length ? "No company model uses the chosen factors yet." : "Choose a factor to see which companies it affects." }));
+  else fill($("sc-res"), el("thead", {}, el("tr", {}, ["Company", "Revenue", "Operating profit", "Earnings (PAT)", ...(lender ? ["Extra loan losses", "Gross NPA"] : []), "Ratings and notes"].map((h, i, a) => el("th", { scope: "col", style: i === a.length - 1 ? "text-align:left" : null, text: h })))),
+    el("tbody", {}, rows.map((r) => {
+      const b = r.b, numeric = r.n > 0, cell = (v, main, sub, bad) => el("td", {}, el("span", { class: cls(v, bad), text: main }), (Array.isArray(sub) ? sub : [sub]).filter(Boolean).map((x) => el("small", { text: x })));
+      const patPct = r.pat != null && b.q_pat ? r.pat / b.q_pat * 100 : null;
+      return el("tr", {},
+        el("td", {}, el("button", { type: "button", text: coName(r.c), onclick: () => { state.quarter = lastQ[r.c]; select(r.c, r.chosen[0].factor_id); $("h-co").scrollIntoView({ block: "start", behavior: "smooth" }); } }), el("small", { text: `${lastQ[r.c]} model` })),
+        numeric ? cell(r.rev, r.rev == null ? "–" : fmt(r.rev) + "%", r.rev != null && b.q_revenue ? rs(r.rev / 100 * b.q_revenue) : null) : el("td", { text: "no number" }),
+        numeric ? cell(r.eb, r.eb == null ? "–" : fmt(r.eb) + "%", [r.eb != null && b.q_ebitda ? rs(r.eb / 100 * b.q_ebitda) : null, r.lo != null && r.hi != null && !sc.plus ? `range ${fmt(r.lo, 1)} to ${fmt(r.hi, 1)}%` : null, b.measure && b.measure !== "ebitda" ? MEASURE[b.measure] : null]) : el("td", { text: "no number" }),
+        numeric ? (r.pat != null ? cell(r.pat, rs(r.pat), patPct != null ? fmt(patPct) + "%" : "no %: last year's profit too thin") : el("td", {}, "–", el("small", { text: "not recorded yet" }))) : el("td", { text: "no number" }),
+        lender ? (b.lender ? (r.loss != null ? cell(r.loss, rs(r.loss), null, true) : el("td", {}, "–", el("small", { text: "not recorded yet" }))) : el("td", { text: "" })) : null,
+        lender ? (b.lender ? (r.npa != null ? cell(r.npa, fmt(r.npa) + " pp", null, true) : el("td", {}, "–", el("small", { text: "not recorded yet" }))) : el("td", { text: "" })) : null,
+        el("td", { class: "txt" }, r.ratings.map(([s, l]) => el("div", { class: cls(QUAL[l]) }, `${QGLYPH[l] || "?"} ${fName(s.factor_id)}: ${words(l)} (${words(s.exposure_strength)} exposure)`)),
+          r.low ? el("small", { text: "Includes a low-confidence estimate" }) : null, r.notes.map((n) => el("small", { text: n }))));
+    })));
+  const gap = (f, test) => allCos.filter((c) => !model[c].some((s) => s.factor_id === f) && test(coverage[[c, f, lastQ[c]].join("|")]));
+  fill($("sc-gaps"), rows.length ? el("span", { text: "Effects are straight-line: a 10% move is ten times a 1% move, so treat very large moves with care." }) : null,
+    ...picked.filter((f) => factors[f].factor_category !== "company_specific").flatMap((f) => { const ns = gap(f, (x) => !x), na = gap(f, (x) => !!x);
+      return [ns.length ? el("span", {}, el("b", { text: fName(f) }), ` has not been studied for ${ns.map(coName).join(", ")}. That does not mean no effect.`) : null,
+        na.length ? el("span", {}, el("b", { text: fName(f) }), ` was checked and does not apply to ${na.map(coName).join(", ")}.`) : null]; }));
 }
+function scenarioText() {
+  return { note: "the viewer's own scenario, separate from the approved forecast", mode: sc.plus ? "chosen factors plus rest of forecast" : "chosen factors only",
+    settings: Object.fromEntries(Object.entries(sc.items).map(([f, v]) => [fName(f), v])),
+    results: allCos.map(company).filter((r) => r.chosen.length).map((r) => ({ company: coName(r.c), model_quarter: lastQ[r.c], revenue_pct: r.rev, operating_profit_pct: r.eb, earnings_inr_cr: r.pat, extra_loan_losses_inr_cr: r.loss, gross_npa_change_pp: r.npa, ratings: r.ratings.map(([s, l]) => `${fName(s.factor_id)}: ${l}`) })) };
+}
+
+/* saved scenarios: private to the viewer's account */
+let store = null, saved = [];
+function renderSaved() {
+  fill($("sc-saved"), ...saved.map((x) => { let armed = false;
+    const del = el("button", { type: "button", class: "btn small", "aria-label": "Delete " + x.name, text: "Delete", onclick: async () => {
+      if (!armed) { armed = true; del.textContent = "Delete for good?"; return; }
+      try { await store.doc(x.id).delete(); $("sc-msg").textContent = `Deleted “${x.name}”.`; } catch (e) { $("sc-msg").textContent = "Could not delete it. Try again."; } } });
+    return el("span", { class: "chip" }, el("button", { type: "button", class: "btn small", text: "Open", "aria-label": "Open " + x.name, onclick: () => { loadItems(x.items, x.plus); $("sc-name").value = x.name; $("sc-msg").textContent = `Opened “${x.name}”.`; } }), x.name, del); }));
+}
+async function setupSaving() {
+  const use = window.claude?.use; if (!use) return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    const id = db && user ? await user.id() : null; if (!id) return;
+    store = db.collection("data/users/" + id); $("sc-save").hidden = false;
+    store.onSnapshot((snap) => { saved = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((d) => d.kind === "scenario" && typeof d.name === "string").sort((a, b) => a.name.localeCompare(b.name)); renderSaved(); },
+      () => { $("sc-msg").textContent = "Saved scenarios could not be loaded."; });
+  } catch (e) { /* page works without saving */ }
+}
+async function saveScenario() {
+  const name = $("sc-name").value.trim(), msg = $("sc-msg");
+  if (!Object.keys(sc.items).length) { msg.textContent = "Choose at least one factor first."; return; }
+  if (!name) { msg.textContent = "Give the scenario a name."; $("sc-name").focus(); return; }
+  const old = saved.find((x) => x.name.toLowerCase() === name.toLowerCase()), id = old?.id || "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  $("sc-dosave").disabled = true;
+  try { await store.doc(id).set({ kind: "scenario", name, plus: sc.plus, items: JSON.parse(JSON.stringify(sc.items)), saved_at: new Date().toISOString(), data_commit: D.commit || null }); msg.textContent = old ? `Updated “${name}”.` : `Saved “${name}”.`; }
+  catch (e) { msg.textContent = "Could not save it. Try again."; } finally { $("sc-dosave").disabled = false; }
+}
+function setupScenario() {
+  const cats = [...new Set(D.factors.map((f) => f.factor_category))].filter(Boolean).sort();
+  fill($("sc-cat"), el("option", { value: "", text: "All categories" }), ...cats.map((c) => el("option", { value: c, text: words(c)[0].toUpperCase() + words(c).slice(1) })));
+  $("sc-find").addEventListener("input", renderPick); $("sc-cat").addEventListener("change", renderPick);
+  $("sc-clear").addEventListener("click", () => loadItems({}, sc.plus));
+  $("sc-only").addEventListener("click", () => { sc.plus = false; renderResults(); }); $("sc-plus").addEventListener("click", () => { sc.plus = true; renderResults(); });
+  $("sc-dosave").addEventListener("click", saveScenario);
+  const start = (d) => { if (d && d.items) { loadItems(d.items, d.plus); $("sc-name").value = d.name || ""; return; }
+    const f = D.factors.filter((x) => x.factor_type === "continuous").sort((a, b) => usedBy(b.id).length - usedBy(a.id).length)[0];
+    if (f && usedBy(f.id).length) { loadItems({ [f.id]: { move: isPP(f.id) ? 1 : 5 } }, false); sc.example = true; renderCards(); } else loadItems({}, false); };
+  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ items: sc.items, plus: sc.plus, name: $("sc-name").value }));
+  start(hot?.data); hot?.ready?.((d) => { if (d && d.items) start(d); });
+  setupSaving();
+}
+window.__scenario = { sc, effect, outlookOf, company, model };   // used by tests/test_dashboard.py
 
 /* ---------- question box (asks Claude through the viewer's account) ---------- */
 let sample = null, ctl = null;
@@ -534,7 +742,7 @@ const EXAMPLES = ["Which companies are most exposed to imported coal?", "What is
 function context() {
   const q = state.quarter;
   return JSON.stringify({
-    quarter: q, metric_units: "impact % of quarterly base (last FY / 4)", scenario_moves_pct: state.moves,
+    quarter: q, metric_units: "impact % of quarterly base (last FY / 4)", scenario: scenarioText(),
     companies: companiesIn(q).map((c) => ({ id: c, name: coName(c), status: universe[c]?.universe_status, net: net(c, q) })),
     sensitivities: rowsFor(q).map((s) => { const r = impact(s); return { company: s.entity_id, factor: fName(s.factor_id), type: s.factor_type,
       rev_el: s.revenue_elasticity, ebitda_el: s.ebitda_elasticity, move: r.move, revenue_impact: r.rev, ebitda_impact: r.eb,
@@ -576,10 +784,9 @@ function setupAsk() {
 
 /* ---------- wiring ---------- */
 function select(c, f) { state.company = c; state.factor = f; refresh(true); if (f && window.matchMedia("(max-width: 900px)").matches) $("evidence").scrollIntoView({ block: "start", behavior: "smooth" }); }
-function refresh(full) { renderHeader(); renderStrip(); renderHeat(); renderCompany(); renderEvidence(); scenarioNote(); if (full) {/* network rendered in renderCompany */} }
-$("quarter").addEventListener("change", (e) => { state.quarter = e.target.value; state.moves = {}; renderSliders(); refresh(true); });
+function refresh(full) { renderHeader(); renderStrip(); renderHeat(); renderCompany(); renderEvidence(); if (full) {/* network rendered in renderCompany */} }
+$("quarter").addEventListener("change", (e) => { state.quarter = e.target.value; refresh(true); });
 for (const m of ["ebitda", "revenue"]) $("m-" + m).addEventListener("click", () => { state.metric = m; try { localStorage.setItem("fic.metric", m); } catch (e) {} refresh(false); });
-$("sc-reset").addEventListener("click", () => { state.moves = {}; renderSliders(); refresh(false); });
 
 // open on the company with the largest absolute EBITDA impact, and its top factor
 const cos0 = companiesIn(state.quarter);
@@ -589,6 +796,6 @@ if (cos0.length) {
     .sort((a, b) => Math.abs(b.computed_ebitda_impact_pct || 0) - Math.abs(a.computed_ebitda_impact_pct || 0))[0];
   state.factor = top?.factor_id || null;
 }
-renderSliders(); refresh(true); setupAsk();
+setupScenario(); refresh(true); setupAsk();
 })();
 </script>

@@ -86,7 +86,8 @@ Both are read-only copies of `main`; never edit data in them.
 - **Dashboard** (private claude.ai artifact; URL in `dashboard/artifact.json`): after the user merges the PR, in the same chat
   1. `git checkout main && git pull`
   2. `python3 tools/build.py && python3 tools/dashboard.py`
-  3. publish `build/dashboard.html` with the Artifact tool, passing `url` from `dashboard/artifact.json` and `capabilities: {"sample": {}}`, so the link stays the same.
+  3. publish `build/dashboard.html` with the Artifact tool, passing `url` from `dashboard/artifact.json` and `capabilities: {"sample": {}, "db": {}, "user": {}}`, so the link and saved scenarios stay.
+  Scenarios on the page are the viewer's own what-ifs, saved privately. They are never copied into the repo or treated as an outlook unless the user asks.
   If the merge happens later, the next chat that touches the repo does this first.
 
 ## Impact rules
