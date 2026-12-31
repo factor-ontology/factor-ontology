@@ -19,6 +19,12 @@ jobs:
         run: python3 tools/make_perspective.py && git diff --exit-code bloom/perspective.json
       - name: Dashboard renders
         run: python3 tools/build.py && python3 tools/dashboard.py
+      - name: Keep the scenario app as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: factor-scenarios
+          path: build/app.html
+          retention-days: 30
 
   # End-to-end graph test against a throwaway Neo4j (not Aura; no secrets involved).
   neo4j-e2e:
