@@ -13,7 +13,7 @@ MATCH (c:CorporateEntity {id: $entity_id})-[:HAS_FACTOR_SENSITIVITY]->(s:FactorS
 WHERE s.fiscal_quarter_label = $quarter
 RETURN f.factor_name AS factor, s.factor_type AS type,
        s.revenue_elasticity AS rev_elasticity, s.ebitda_elasticity AS ebitda_elasticity,
-       s.qualitative_impact AS qualitative,
+       s.computed_qualitative_impact AS qualitative,
        round(s.computed_revenue_impact_pct, 2) AS revenue_impact_pct,
        round(s.computed_ebitda_impact_pct, 2) AS ebitda_impact_pct,
        s.confidence_score AS confidence
@@ -76,7 +76,7 @@ ORDER BY company, quarter;
 // @10 Qualitative view: policy and sentiment ratings across the universe (never summed with numbers)
 MATCH (c:CorporateEntity)-[:HAS_FACTOR_SENSITIVITY]->(s:FactorSensitivitySnapshot {factor_type: 'qualitative'})
       -[:MEASURES_FACTOR]->(f:Factor)
-RETURN f.factor_name AS factor, s.qualitative_impact AS rating, collect(c.display_name) AS companies
+RETURN f.factor_name AS factor, s.fiscal_quarter_label AS quarter, s.computed_qualitative_impact AS rating, collect(c.display_name) AS companies
 ORDER BY factor, rating;
 
 // @11 Factors still waiting for approval, and where they are already used

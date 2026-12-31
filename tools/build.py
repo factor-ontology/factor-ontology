@@ -50,6 +50,13 @@ def compute(data: repo_data.RepoData):
                          "applied_probability": c.probability,
                          "applied_execution_fraction": c.execution_fraction,
                          "applied_outlook_id": c.outlook_id,
+                         "applied_qualitative_move": c.qualitative_move,
+                         "computed_qualitative_impact": c.qualitative_impact,
+                         "impact_direction": s.get("impact_direction"),
+                         "exposure_strength": s.get("exposure_strength"),
+                         # optional since v0.5.0; carried through, never used in the aggregate
+                         **{k: s.get(k) for k in validate_instances.RANGE_FIELDS},
+                         "inputs": s.get("inputs"),
                          "included_in_aggregate": c.included,
                          "computation_notes": "; ".join(c.notes) or None})
         aggregates.append(impact.aggregate(eid, q, contribs, base, recs))
@@ -71,10 +78,15 @@ TABLE_COLUMNS = {
                 "factor_type": "VARCHAR", "status": "VARCHAR"},
     "entities": {"id": "VARCHAR", "entity_id": "VARCHAR", "legal_name": "VARCHAR"},
     "ecosystem_nodes": {"id": "VARCHAR", "node_type": "VARCHAR", "owner_entity_id": "VARCHAR"},
-    "financials": {"id": "VARCHAR", "entity_id": "VARCHAR", "revenue": "DOUBLE", "ebitda": "DOUBLE"},
+    "financials": {"id": "VARCHAR", "entity_id": "VARCHAR", "revenue": "DOUBLE", "ebitda": "DOUBLE",
+                   "profit_measure": "VARCHAR"},
     "sensitivities": {"id": "VARCHAR", "entity_id": "VARCHAR", "factor_id": "VARCHAR", "factor_type": "VARCHAR",
                       "fiscal_quarter_label": "VARCHAR", "revenue_elasticity": "DOUBLE",
-                      "ebitda_elasticity": "DOUBLE", "event_magnitude": "DOUBLE", "qualitative_impact": "VARCHAR",
+                      "ebitda_elasticity": "DOUBLE", "event_magnitude": "DOUBLE", "revenue_elasticity_low": "DOUBLE",
+                      "revenue_elasticity_high": "DOUBLE", "ebitda_elasticity_low": "DOUBLE",
+                      "ebitda_elasticity_high": "DOUBLE", "inputs": "VARCHAR", "impact_direction": "VARCHAR",
+                      "exposure_strength": "VARCHAR", "applied_qualitative_move": "VARCHAR",
+                      "computed_qualitative_impact": "VARCHAR",
                       "computed_revenue_impact_pct": "DOUBLE", "computed_ebitda_impact_pct": "DOUBLE",
                       "change_classification": "VARCHAR", "confidence_score": "DOUBLE"},
     "outlooks": {"id": "VARCHAR", "entity_id": "VARCHAR", "factor_id": "VARCHAR", "fiscal_quarter_label": "VARCHAR",
@@ -95,6 +107,11 @@ ECOSYSTEM_SKIP = {"CorporateEntity", "Factor", "FactorSensitivitySnapshot", "Fac
 def ecosystem_nodes(data):
     return [dict(r.data, owner_entity_id=r.folder_entity) for r in data.nodes
             if r.data.get("node_type") not in ECOSYSTEM_SKIP]
+
+
+def financial_rows(data):
+    return [dict(r.data, entity_id=r.folder_entity, profit_measure=r.data.get("profit_measure"))
+            for r in data.of("CorporateFinancialProfileSnapshot")]
 
 
 def build_duckdb(data, aggregates, rows, g, out: Path):
@@ -125,19 +142,32 @@ def build_duckdb(data, aggregates, rows, g, out: Path):
     table("factors", nodes("Factor"))
     table("entities", nodes("CorporateEntity"))
     table("ecosystem_nodes", ecosystem_nodes(data))
-    table("financials", [dict(r.data, entity_id=r.folder_entity) for r in data.of("CorporateFinancialProfileSnapshot")])
-    table("sensitivities", rows)
+    table("financials", financial_rows(data))
+    table("sensitivities", [dict(r, inputs=json.dumps(r["inputs"]) if r["inputs"] else None) for r in rows])
     table("outlooks", nodes("FactorOutlookSnapshot"))
     table("actuals", nodes("FactorActualSnapshot"))
     table("sources", nodes("SourceDocument"))
     table("aggregates", [{k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in a.items()}
                          for a in aggregates])
+
+    # factors checked and ruled out; a factor with neither a sensitivity nor a row here is "not studied"
+    cols = ("id", "entity_id", "fiscal_quarter_label", "factor_id", "coverage_status", "reason", "as_of_date")
+    con.execute(f"CREATE TABLE coverage ({', '.join(c + ' VARCHAR' for c in cols)})")
+    for r in data.coverage:
+        con.execute(f"INSERT INTO coverage VALUES ({', '.join('?' * len(cols))})", [r.data.get(c) for c in cols])
+
     table("edges", g["edges"])
 
     con.execute("""
         CREATE VIEW exposure AS
         SELECT s.fiscal_quarter_label AS quarter, s.factor_id, f.factor_name, f.factor_category, s.factor_type,
-               s.entity_id, s.revenue_elasticity, s.ebitda_elasticity, s.event_magnitude, s.qualitative_impact,
+               s.entity_id, s.revenue_elasticity, s.ebitda_elasticity, s.event_magnitude,
+               s.revenue_elasticity_low,
+               s.revenue_elasticity_high,
+               s.ebitda_elasticity_low,
+               s.ebitda_elasticity_high,
+               s.impact_direction, s.exposure_strength, s.applied_qualitative_move AS qualitative_move,
+               s.computed_qualitative_impact AS qualitative_impact,
                s.computed_revenue_impact_pct, s.computed_ebitda_impact_pct, s.change_classification, s.confidence_score
         FROM sensitivities s LEFT JOIN factors f ON f.factor_id = s.factor_id
     """)
@@ -147,7 +177,6 @@ def build_duckdb(data, aggregates, rows, g, out: Path):
 def dashboard_payload(data, aggregates, rows, g):
     def clean(d):
         return {k: v for k, v in d.items() if k not in ("source_url", "sha256")}
-    fin = [dict(r.data, entity_id=r.folder_entity) for r in data.of("CorporateFinancialProfileSnapshot")]
     graph_edges = [e for e in g["edges"] if e["edge_type"] in (
         "SENSITIVE_TO", "REPRESENTS", "CHILD_OF_FACTOR", "SUPPLIES_TO", "CONSUMES", "CONSUMES_RESOURCE",
         "GENERATES_REVENUE_FROM", "OWNS_FACILITY", "OPERATES_FACILITY", "SERVES_CUSTOMER_SEGMENT",
@@ -159,8 +188,9 @@ def dashboard_payload(data, aggregates, rows, g):
         "entities": [clean(r.data) for r in data.of("CorporateEntity")],
         "ecosystem_nodes": [clean(n) for n in ecosystem_nodes(data)],
         "universe": [r.data for r in data.edges if r.data.get("edge_type") == "IN_UNIVERSE"],
-        "financials": fin,
+        "financials": [clean(f) for f in financial_rows(data)],
         "sensitivities": rows,
+        "coverage": [r.data for r in data.coverage],
         "outlooks": [r.data for r in data.of("FactorOutlookSnapshot")],
         "aggregates": aggregates,
         "actuals": [r.data for r in data.of("FactorActualSnapshot")],

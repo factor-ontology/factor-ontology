@@ -20,7 +20,11 @@ ENUM_FIELDS = {
     "factor_type": "factor_type",
     "factor_category": "factor_category",
     "qualitative_impact": "qualitative_impact",
-    "expected_qualitative": "qualitative_impact",
+    "predicted_qualitative_impact": "qualitative_impact",
+    "realised_qualitative_impact": "qualitative_impact",
+    "expected_qualitative_move": "qualitative_move",
+    "actual_qualitative_move": "qualitative_move",
+    "exposure_strength": "relationship_strength",
     "impact_basis": "impact_basis",
     "outlook_source": "outlook_source",
     "change_classification": "change_classification",
@@ -32,11 +36,26 @@ ENUM_FIELDS = {
     "reported_or_estimated": "reported_or_estimated",
     "impact_direction": "impact_direction",
     "entity_type": "entity_type",
+    "profit_measure": "profit_measure",
+    "coverage_status": "coverage_status",
 }
 # `status` means factor_status only on Factor records
 NODE_ENUM_OVERRIDES = {"Factor": {"status": "factor_status"}}
 
 QUALITATIVE_SCORE = {"very_negative": -2, "negative": -1, "neutral": 0, "positive": 1, "very_positive": 2}
+QUALITATIVE_LABEL = {v: k for k, v in QUALITATIVE_SCORE.items()}
+# How a qualitative factor plays out in a quarter, relative to its rise_means definition
+MOVE_SCORE = {"strong_fall": -2, "fall": -1, "flat": 0, "rise": 1, "strong_rise": 2}
+# Effect on the company when the factor rises (FactorSensitivitySnapshot.impact_direction)
+DIRECTION_SIGN = {"positive": 1, "negative": -1, "neutral": 0}
+
+
+def qualitative_impact(direction: str | None, move: str | None) -> str | None:
+    """Quarter impact label = exposure direction x quarterly move, clamped to the 5-point scale."""
+    if direction not in DIRECTION_SIGN or move not in MOVE_SCORE:
+        return None
+    score = max(-2, min(2, DIRECTION_SIGN[direction] * MOVE_SCORE[move]))
+    return QUALITATIVE_LABEL[score]
 
 
 def load_catalog() -> dict:
@@ -49,6 +68,11 @@ def node_types(catalog: dict) -> dict:
 
 def edge_types(catalog: dict) -> dict:
     return {e["type"]: e for e in catalog["edge_types"]}
+
+
+def record_types(catalog: dict) -> dict:
+    """Record shapes that are not graph nodes or edges (factor_coverage, sensitivity_input)."""
+    return {r["type"]: r for r in catalog.get("record_types", [])}
 
 
 def read_jsonl(path: Path) -> list[tuple[int, dict]]:

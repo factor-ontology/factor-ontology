@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "e2e_networks",
+  "entity_id": "e2e_networks",
+  "legal_name": "E2E Networks Limited",
+  "short_name": "E2E Networks",
+  "jurisdiction_iso": "IN",
+  "ticker": "E2E",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.e2enetworks.com",
+  "fiscal_year_end_month": 3,
+  "source_name": "E2E Networks Q1 FY27 investor presentation (21 Jul 2026) cover letter p.1 (CIN L72900DL2009PLC341980, NSE symbol E2E, BSE scrip 544783). Indian GPU cloud (neocloud) provider; single reportable segment. ISIN not in the uploaded documents, left blank",
+  "source_url": "doc://e2e_networks-fy27q1-presentation",
+  "as_of_date": "2026-07-21",
+  "confidence_score": 0.95
+}

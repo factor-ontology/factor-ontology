@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from common import QUALITATIVE_SCORE, parse_date, quarter_bounds
+from common import QUALITATIVE_SCORE, parse_date, qualitative_impact, quarter_bounds, quarter_sort_key
 
 OUTLOOK_PRECEDENCE = ["company_override", "company", "shared_override", "shared"]
 
@@ -34,6 +34,9 @@ class Contribution:
     revenue_impact_pct: float | None = None
     ebitda_impact_pct: float | None = None
     qualitative_impact: str | None = None
+    impact_direction: str | None = None
+    exposure_strength: str | None = None
+    qualitative_move: str | None = None
     expected_move_pct: float | None = None
     probability: float | None = None
     execution_fraction: float | None = None
@@ -43,14 +46,20 @@ class Contribution:
 
 
 def financial_base(financials: list[dict], quarter: str) -> FinancialBase:
-    """Latest annual CorporateFinancialProfileSnapshot ending before the quarter starts."""
+    """Latest annual CorporateFinancialProfileSnapshot ending before the quarter starts and in effect for it.
+
+    A record with effective_from_quarter is a restated base: it replaces the original for the same year from that
+    quarter on, and is ignored for earlier quarters.
+    """
     start, _ = quarter_bounds(quarter)
     annual = [f for f in financials
               if f.get("snapshot_frequency") == "annual" and parse_date(f.get("period_end_date"))
-              and parse_date(f["period_end_date"]) < start]
+              and parse_date(f["period_end_date"]) < start
+              and (not f.get("effective_from_quarter")
+                   or quarter_sort_key(f["effective_from_quarter"]) <= quarter_sort_key(quarter))]
     if not annual:
         return FinancialBase(None, None, None)
-    best = max(annual, key=lambda f: f["period_end_date"])
+    best = max(annual, key=lambda f: (f["period_end_date"], quarter_sort_key(f.get("effective_from_quarter") or "")))
     return FinancialBase(best.get("revenue"), best.get("ebitda"), best.get("id"))
 
 
@@ -85,7 +94,14 @@ def contribution(sens: dict, outlook: dict | None, base: FinancialBase) -> Contr
 
     ftype = sens["factor_type"]
     if ftype == "qualitative":
-        c.qualitative_impact = sens.get("qualitative_impact")
+        # exposure (sensitivity) x how the factor plays out this quarter (outlook) -> derived label
+        c.impact_direction = sens.get("impact_direction")
+        c.exposure_strength = sens.get("exposure_strength")
+        c.qualitative_move = outlook.get("expected_qualitative_move") if outlook else None
+        if c.qualitative_move is None:
+            c.notes.append("no expected_qualitative_move outlook; impact not assessed")
+            return c
+        c.qualitative_impact = qualitative_impact(c.impact_direction, c.qualitative_move)
         return c
 
     if ftype == "continuous":

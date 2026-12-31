@@ -21,7 +21,7 @@ Every node also gets `display_name`, one readable caption whatever its type.
 """
 from __future__ import annotations
 
-from common import QUALITATIVE_SCORE, quarter_sort_key
+from common import DIRECTION_SIGN, quarter_sort_key
 
 DERIVED_PROV = {"source_name": "tools/build.py (derived)", "source_url": "repo://tools/graph.py"}
 
@@ -60,7 +60,7 @@ def display_name(d: dict) -> str:
 
 
 def impact_sign(row: dict) -> str:
-    """Direction of exposure, for red/green colouring."""
+    """Direction of exposure (does the company gain when the factor rises?), for red/green colouring."""
     ft = row.get("factor_type")
     if ft == "continuous":
         v = row.get("ebitda_elasticity")
@@ -69,7 +69,7 @@ def impact_sign(row: dict) -> str:
     elif ft == "event":
         v = row.get("event_magnitude")
     else:
-        v = QUALITATIVE_SCORE.get(row.get("qualitative_impact"), 0)
+        v = DIRECTION_SIGN.get(row.get("impact_direction"), 0)
     if not v:
         return "neutral"
     return "positive" if v > 0 else "negative"
@@ -145,7 +145,10 @@ def build_graph(data, aggregates: list[dict], sens_rows: list[dict]) -> dict:
             "ebitda_elasticity": ee,
             "abs_ebitda_elasticity": abs(ee) if isinstance(ee, (int, float)) else None,
             "event_magnitude": s.get("event_magnitude"),
-            "qualitative_impact": s.get("qualitative_impact"),
+            "impact_direction": s.get("impact_direction"),
+            "exposure_strength": s.get("exposure_strength"),
+            "qualitative_move": s.get("applied_qualitative_move"),
+            "qualitative_impact": s.get("computed_qualitative_impact"),
             "computed_revenue_impact_pct": s.get("computed_revenue_impact_pct"),
             "computed_ebitda_impact_pct": ei,
             "abs_ebitda_impact_pct": abs(ei) if isinstance(ei, (int, float)) else None,

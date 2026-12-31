@@ -253,6 +253,12 @@
           "dataType": "string"
         },
         {
+          "name": "rise_means",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "source_name",
           "exclude": false,
           "isCaption": false,
@@ -1625,6 +1631,18 @@
           "dataType": "number"
         },
         {
+          "name": "ebitda_elasticity_high",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "ebitda_elasticity_low",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "entity_id",
           "exclude": false,
           "isCaption": false,
@@ -1656,6 +1674,12 @@
         },
         {
           "name": "execution_profile",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "exposure_strength",
           "exclude": false,
           "isCaption": false,
           "dataType": "string"
@@ -1703,6 +1727,12 @@
           "dataType": "string"
         },
         {
+          "name": "inputs",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "lag_quarters",
           "exclude": false,
           "isCaption": false,
@@ -1727,12 +1757,6 @@
           "dataType": "string"
         },
         {
-          "name": "qualitative_impact",
-          "exclude": false,
-          "isCaption": false,
-          "dataType": "string"
-        },
-        {
           "name": "rationale",
           "exclude": false,
           "isCaption": false,
@@ -1743,6 +1767,18 @@
           "exclude": false,
           "isCaption": false,
           "dataType": "number"
+        },
+        {
+          "name": "revenue_elasticity_high",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "revenue_elasticity_low",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
         },
         {
           "name": "review_status",
@@ -1846,7 +1882,7 @@
           "dataType": "number"
         },
         {
-          "name": "expected_qualitative",
+          "name": "expected_qualitative_move",
           "exclude": false,
           "isCaption": false,
           "dataType": "string"
@@ -2120,6 +2156,12 @@
           "dataType": "number"
         },
         {
+          "name": "actual_qualitative_move",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "as_of_date",
           "exclude": false,
           "isCaption": false,
@@ -2204,6 +2246,12 @@
           "dataType": "number"
         },
         {
+          "name": "predicted_qualitative_impact",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "predicted_revenue_impact_pct",
           "exclude": false,
           "isCaption": false,
@@ -2214,6 +2262,12 @@
           "exclude": false,
           "isCaption": false,
           "dataType": "number"
+        },
+        {
+          "name": "realised_qualitative_impact",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
         },
         {
           "name": "realised_revenue_impact_pct",
@@ -2317,7 +2371,19 @@
           "dataType": "string"
         },
         {
+          "name": "effective_from_quarter",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
           "name": "fiscal_quarter",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "fiscal_quarter_label",
           "exclude": false,
           "isCaption": false,
           "dataType": "string"
@@ -2360,6 +2426,12 @@
         },
         {
           "name": "period_start_date",
+          "exclude": false,
+          "isCaption": false,
+          "dataType": "string"
+        },
+        {
+          "name": "profit_measure",
           "exclude": false,
           "isCaption": false,
           "dataType": "string"

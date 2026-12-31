@@ -75,6 +75,7 @@ table.heat tbody th .st { font-weight: 400; color: var(--faint); font-size: 0.72
 td.cell { width: 52px; height: 30px; text-align: center; border-radius: 3px; padding: 0; }
 td.cell button { width: 100%; height: 100%; border: 0; background: transparent; font-family: var(--font-data); font-size: 0.74rem; color: var(--ink); border-radius: 3px; }
 td.cell.empty { background: var(--sunken); opacity: 0.45; }
+td.cell.na { background: var(--sunken); color: var(--muted); font-size: 0.7rem; }
 td.cell.sel button { outline: 2px solid var(--accent); outline-offset: -2px; }
 td.cell.changed button { text-decoration: underline dotted; }
 td.net { font-family: var(--font-data); font-weight: 600; padding: 0 8px; white-space: nowrap; text-align: right; }
@@ -163,7 +164,7 @@ svg.net .lnk.pos { stroke: var(--pos); } svg.net .lnk.neg { stroke: var(--neg); 
     <div class="panel-head">
       <h2 id="h-heat">Universe heatmap</h2>
       <div class="legend"><span>Expected impact, % of quarterly base</span><span class="ramp" aria-hidden="true"></span>
-        <span>▲ ▼ ● qualitative rating (not summed)</span><span>dotted = moved by scenario</span></div>
+        <span>▲ ▼ ● qualitative rating (not summed)</span><span>? not assessed</span><span>n/a = checked, not applicable</span><span>grey blank = not studied (not zero impact)</span><span>dotted = moved by scenario</span></div>
     </div>
     <div class="scroll-x"><table class="heat" id="heat"></table></div>
   </section>
@@ -238,7 +239,7 @@ const qkey = (q) => { const m = /^FY(\d\d)Q(\d)$/.exec(q || ""); return m ? +m[1
 const QUAL = { very_negative: -2, negative: -1, neutral: 0, positive: 1, very_positive: 2 };
 const QGLYPH = { very_negative: "▼▼", negative: "▼", neutral: "●", positive: "▲", very_positive: "▲▲" };
 
-const D = DATA || { factors: [], entities: [], sensitivities: [], outlooks: [], aggregates: [], sources: [], graph_edges: [],
+const D = DATA || { factors: [], entities: [], sensitivities: [], outlooks: [], aggregates: [], sources: [], graph_edges: [], coverage: [],
   ecosystem_nodes: [], universe: [], financials: [], actuals: [] };
 const factors = Object.fromEntries(D.factors.map((f) => [f.id, f]));
 const entities = Object.fromEntries(D.entities.map((e) => [e.id, e]));
@@ -249,7 +250,22 @@ const coName = (id) => entities[id]?.short_name || entities[id]?.legal_name || i
 const fName = (id) => factors[id]?.factor_name || id;
 const quarters = [...new Set(D.sensitivities.map((s) => s.fiscal_quarter_label))].sort((a, b) => qkey(a) - qkey(b));
 
-const state = { quarter: quarters[quarters.length - 1] || null, metric: "ebitda", company: null, factor: null, moves: {} };
+// open on the latest quarter that covers at least half the companies; a newer, part-built quarter stays one click away
+const nCos = (q) => new Set(D.sensitivities.filter((s) => !q || s.fiscal_quarter_label === q).map((s) => s.entity_id)).size;
+const startQuarter = quarters.slice().reverse().find((q) => nCos(q) * 2 >= nCos()) || quarters[quarters.length - 1] || null;
+const coverage = Object.fromEntries((D.coverage || []).map((c) => [[c.entity_id, c.factor_id, c.fiscal_quarter_label].join("|"), c]));
+const words = (v) => (v || "").replace(/_/g, " ");
+const PROFIT = { ebitda: "EBITDA", pre_provision_operating_profit: "pre-provision operating profit", operating_profit_before_tax: "operating profit before tax" };
+// the measure recorded on the annual base in effect for this quarter (mirrors financial_base in tools/impact.py)
+function profitMeasure(eid, q) {
+  const m = /^FY(\d\d)Q(\d)$/.exec(q || ""); if (!m) return null;
+  const start = [`${1999 + +m[1]}-04-01`, `${1999 + +m[1]}-07-01`, `${1999 + +m[1]}-10-01`, `${2000 + +m[1]}-01-01`][m[2] - 1];
+  const f = D.financials.filter((x) => x.entity_id === eid && x.snapshot_frequency === "annual" && x.period_end_date < start &&
+    qkey(x.effective_from_quarter) <= qkey(q)).sort((a, b) => b.period_end_date.localeCompare(a.period_end_date) || qkey(b.effective_from_quarter) - qkey(a.effective_from_quarter))[0];
+  return PROFIT[f?.profit_measure] || null;
+}
+
+const state = { quarter: startQuarter, metric: "ebitda", company: null, factor: null, moves: {} };
 try { const m = localStorage.getItem("fic.metric"); if (m === "revenue" || m === "ebitda") state.metric = m; } catch (e) {}
 
 /* ---------- impact engine (mirrors tools/impact.py for continuous factors) ---------- */
@@ -268,14 +284,14 @@ function net(eid, q) {
   let rev = 0, eb = 0, tally = 0, nq = 0, changed = false;
   for (const s of rowsFor(q).filter((s) => s.entity_id === eid)) {
     if (!included(s)) continue;
-    if (s.factor_type === "qualitative") { tally += QUAL[s.qualitative_impact] ?? 0; nq++; continue; }
+    if (s.factor_type === "qualitative") { tally += QUAL[s.computed_qualitative_impact] ?? 0; nq++; continue; }
     const r = impact(s); rev += r.rev ?? 0; eb += r.eb ?? 0; changed ||= r.changed;
   }
   return { rev, eb, tally, nq, changed };
 }
 function shade(v, max) {
   if (v == null) return "var(--sunken)";
-  const p = Math.min(1, Math.abs(v) / (max || 1)) * 78 + (v === 0 ? 0 : 6);
+  const p = Math.sqrt(Math.min(1, Math.abs(v) / (max || 1))) * 78 + (v === 0 ? 0 : 6);
   return `color-mix(in oklab, ${v >= 0 ? "var(--pos)" : "var(--neg)"} ${p.toFixed(0)}%, var(--surface))`;
 }
 
@@ -297,7 +313,7 @@ function renderStrip() {
   const low = rowsFor(q).filter((s) => (s.confidence_score ?? 1) < 0.5).length;
   const tile = (lab, big, sub) => el("div", {}, el("span", { class: "label", text: lab }), el("span", { class: "big", text: big }), el("span", { class: "muted", text: sub }));
   fill($("strip"), 
-    tile("Companies", String(cos.length), `${Object.values(universe).filter((u) => u.universe_status === "invested").length} invested · ${Object.values(universe).filter((u) => u.universe_status === "watchlist").length} watchlist`),
+    tile("Companies", `${cos.length} of ${nCos()}`, `with a forecast · ${Object.values(universe).filter((u) => u.universe_status === "invested").length} invested · ${Object.values(universe).filter((u) => u.universe_status === "watchlist").length} watchlist`),
     tile(`Average net ${state.metric === "ebitda" ? "EBITDA" : "revenue"} impact`, avg == null ? "–" : fmt(avg) + "%", q || ""),
     tile("Largest drag", worst && worst[1][key] < 0 ? fmt(worst[1][key]) + "%" : "none", worst && worst[1][key] < 0 ? coName(worst[0]) : "no company expects a fall"),
     tile("Largest lift", best && best[1][key] > 0 ? fmt(best[1][key]) + "%" : "none", best && best[1][key] > 0 ? coName(best[0]) : "no company expects a rise"),
@@ -323,13 +339,15 @@ function renderHeat() {
         el("span", { class: "st", text: universe[c]?.universe_status || "" })),
       fids.map((f) => {
         const s = by[c + "|" + f];
-        if (!s) return el("td", { class: "cell empty", "aria-label": "not a driver" });
+        const na = coverage[c + "|" + f + "|" + q];
+        if (!s && na) return el("td", { class: "cell na", title: `${coName(c)} · ${fName(f)}: not applicable. ${na.reason}`, text: "n/a" });
+        if (!s) return el("td", { class: "cell empty", title: `${coName(c)} · ${fName(f)}: not studied`, "aria-label": "not studied" });
         const isQ = s.factor_type === "qualitative", r = impact(s), v = val(s);
         const cls = "cell" + (state.company === c && state.factor === f ? " sel" : "") + (r.changed ? " changed" : "");
-        const bg = isQ ? `color-mix(in oklab, ${QUAL[s.qualitative_impact] > 0 ? "var(--pos)" : QUAL[s.qualitative_impact] < 0 ? "var(--neg)" : "var(--neutral)"} 16%, var(--surface))` : shade(v, max);
+        const bg = isQ ? `color-mix(in oklab, ${QUAL[s.computed_qualitative_impact] > 0 ? "var(--pos)" : QUAL[s.computed_qualitative_impact] < 0 ? "var(--neg)" : "var(--neutral)"} 16%, var(--surface))` : shade(v, max);
         return el("td", { class: cls, style: `background:${bg}` },
           el("button", { type: "button", title: `${coName(c)} · ${fName(f)}`, onclick: () => select(c, f),
-            text: isQ ? QGLYPH[s.qualitative_impact] || "?" : (v == null ? "n/a" : fmt(v, 1)) }));
+            text: isQ ? QGLYPH[s.computed_qualitative_impact] || "?" : (v == null ? "–" : fmt(v, 1)) }));
       }),
       el("td", { class: "net", style: `color:${v < 0 ? "var(--neg)" : v > 0 ? "var(--pos)" : "inherit"}`, text: fmt(v) + "%" }));
   });
@@ -350,7 +368,7 @@ function renderCompany() {
     el("span", { class: "chip " + (n.eb < 0 ? "neg" : "pos") }, "EBITDA ", el("b", { class: "num", text: fmt(n.eb) + "%" })),
     agg ? el("span", { class: "chip", text: "qualitative " + (agg.qualitative_net_label || "none").replace("_", " ") }) : null,
     n.changed ? el("span", { class: "chip warn", text: "scenario applied" }) : null);
-  $("co-sub").textContent = agg ? `Quarterly base: revenue ₹${agg.base_quarterly_revenue_inr_cr ?? "–"} cr, EBITDA ₹${agg.base_quarterly_ebitda_inr_cr ?? "–"} cr (last full FY ÷ 4). ${q}.` : q;
+  $("co-sub").textContent = agg ? `Quarterly base: revenue ₹${agg.base_quarterly_revenue_inr_cr ?? "–"} cr, ${profitMeasure(c, q) || "EBITDA field"} ₹${agg.base_quarterly_ebitda_inr_cr ?? "–"} cr (last full FY ÷ 4). ${q}.${profitMeasure(c, q) ? "" : " Profit measure not named yet."}` : q;
 
   const numeric = rows.filter((s) => s.factor_type !== "qualitative" && included(s))
     .map((s) => ({ s, v: val(s) ?? 0 })).sort((a, b) => a.v - b.v);
@@ -371,8 +389,8 @@ function renderCompany() {
   if (excluded.length) $("wf").append(el("p", { class: "empty-note", text: "Not summed (overlap or retired): " + excluded.map((s) => fName(s.factor_id)).join(", ") }));
 
   fill($("qual"), ...rows.filter((s) => s.factor_type === "qualitative").map((s) =>
-    el("button", { type: "button", class: "chip " + (QUAL[s.qualitative_impact] > 0 ? "pos" : QUAL[s.qualitative_impact] < 0 ? "neg" : ""), onclick: () => select(c, s.factor_id) },
-      QGLYPH[s.qualitative_impact] + " " + fName(s.factor_id))));
+    el("button", { type: "button", class: "chip " + (QUAL[s.computed_qualitative_impact] > 0 ? "pos" : QUAL[s.computed_qualitative_impact] < 0 ? "neg" : ""), onclick: () => select(c, s.factor_id) },
+      (QGLYPH[s.computed_qualitative_impact] || "?") + " " + fName(s.factor_id))));
   if (!$("qual").children.length) $("qual").append(el("span", { class: "empty-note", text: "None recorded." }));
   renderNetwork(c);
 }
@@ -383,7 +401,8 @@ function renderEvidence() {
   fill($("ev-chips"), );
   if (!c || !f) { fill(box, el("p", { class: "empty-note", text: "Click a heatmap cell or a waterfall bar to see the calculation, the evidence pages and the source documents behind it." })); return; }
   const s = rowsFor(q).find((x) => x.entity_id === c && x.factor_id === f);
-  if (!s) { fill(box, el("p", { class: "empty-note", text: `${fName(f)} is not a driver for ${coName(c)} in ${q}.` })); return; }
+  if (!s) { const na = coverage[c + "|" + f + "|" + q];
+    fill(box, el("p", { class: "empty-note", text: na ? `${fName(f)} was checked and does not apply to ${coName(c)} in ${q}: ${na.reason}` : `${fName(f)} has not been studied for ${coName(c)} in ${q}. That does not mean no impact.` })); return; }
   const fac = factors[f] || {}, r = impact(s);
   fill($("ev-chips"), el("span", { class: "chip", text: s.factor_type }), el("span", { class: "chip", text: s.change_classification || "" }),
     el("span", { class: "chip " + (s.review_status === "approved" ? "pos" : "warn"), text: s.review_status || "" }),
@@ -393,7 +412,8 @@ function renderEvidence() {
   add("Factor", fac.factor_name + (fac.unit ? ` (${fac.unit})` : ""));
   add("Company · quarter", `${coName(c)} · ${q}`);
   if (s.factor_type === "continuous") {
-    add("Revenue elasticity", fmt(s.revenue_elasticity)); add("EBITDA elasticity", fmt(s.ebitda_elasticity));
+    const rng = (m) => s[m + "_low"] != null && s[m + "_high"] != null ? ` (range ${fmt(s[m + "_low"])} to ${fmt(s[m + "_high"])})` : "";
+    add("Revenue elasticity", fmt(s.revenue_elasticity) + rng("revenue_elasticity")); add("EBITDA elasticity", fmt(s.ebitda_elasticity) + rng("ebitda_elasticity"));
     add("Expected move", r.move == null ? "no outlook" : fmt(r.move, 1) + "%" + (r.changed ? " (scenario)" : ""));
   } else if (s.factor_type === "event") {
     add("Event size", s.impact_basis === "inr_crore" ? `₹${s.event_magnitude} cr` : `${s.event_magnitude}% of last FY revenue`);
@@ -401,8 +421,21 @@ function renderEvidence() {
     add("Executes this quarter", s.applied_execution_fraction != null ? (s.applied_execution_fraction * 100).toFixed(0) + "%" : null);
     add("Probability", s.applied_probability);
     add("Execution profile", s.execution_profile ? Object.entries(s.execution_profile).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(" · ") : null);
-  } else add("Rating", (s.qualitative_impact || "").replace("_", " ") + " (not summed)");
+  } else {
+    add("A rise means", fac.rise_means);
+    add("Exposure", `a rise is ${words(s.impact_direction) || "–"} · ${words(s.exposure_strength) || "–"} strength`);
+    add("This quarter", words(s.applied_qualitative_move) || "no outlook");
+    add("Rating", s.computed_qualitative_impact ? words(s.computed_qualitative_impact) + " (not summed)" : "not assessed");
+  }
   if (s.factor_type !== "qualitative") { add("Revenue impact", fmt(r.rev) + "%"); add("EBITDA impact", fmt(r.eb) + "%"); }
+  const act = D.actuals.find((a) => a.entity_id === c && a.factor_id === f && a.fiscal_quarter_label === q);
+  if (act) {
+    add("Actual move", act.actual_move_pct != null ? fmt(act.actual_move_pct, 1) + "%" : words(act.actual_qualitative_move));
+    if (act.realised_ebitda_impact_pct != null) add("Realised EBITDA impact", `${fmt(act.realised_ebitda_impact_pct)}% (predicted ${fmt(act.predicted_ebitda_impact_pct)}%)`);
+    if (act.realised_qualitative_impact) add("Realised rating", `${words(act.realised_qualitative_impact)} (predicted ${words(act.predicted_qualitative_impact) || "–"})`);
+  }
+  const inputs = (s.inputs || []).map((i) => el("li", {}, el("b", { text: `${words(i.name)}: ${i.value}${i.low != null ? ` (${i.low} to ${i.high})` : ""}` }),
+    el("span", { class: "muted", text: i.status === "assumed" ? `Assumed · ${i.reason || ""}` : `Sourced · ${sources[i.document_id]?.source_name || i.document_id || ""} ${i.locator || ""}` })));
   const conf = s.confidence_score ?? null;
   kv.push(el("dt", { text: "Confidence" }), el("dd", {}, el("span", { class: "conf" }, el("i", { style: `width:${(conf || 0) * 100}%` })), " ", conf ?? "–"));
   const docs = (s.evidence_document_ids || []).map((id) => sources[id] ? el("li", {},
@@ -413,12 +446,14 @@ function renderEvidence() {
   fill(box, 
     el("dl", { class: "kv" }, kv),
     s.calculation ? el("div", {}, el("div", { class: "label", text: "Calculation" }), el("div", { class: "calc", text: s.calculation })) : null,
+    inputs.length ? el("div", {}, el("div", { class: "label", text: "Inputs" }), el("ul", { class: "docs" }, inputs)) : null,
+    act?.error_note ? el("div", {}, el("div", { class: "label", text: "What happened" }), el("p", { class: "prose", text: act.error_note })) : null,
     s.rationale ? el("div", {}, el("div", { class: "label", text: "Rationale" }), el("p", { class: "prose", text: s.rationale })) : null,
     s.previous_value_note ? el("div", {}, el("div", { class: "label", text: "Change from last quarter" }), el("p", { class: "prose", text: s.previous_value_note })) : null,
     s.evidence_locator ? el("div", {}, el("div", { class: "label", text: "Source pages" }), el("p", { class: "prose num", text: s.evidence_locator })) : null,
     docs.length ? el("div", {}, el("div", { class: "label", text: "Documents" }), el("ul", { class: "docs" }, docs)) : null,
     trend.length > 1 ? el("div", {}, el("div", { class: "label", text: "Trend" }), el("dl", { class: "kv" }, trend.flatMap((t) =>
-      [el("dt", { text: t.fiscal_quarter_label }), el("dd", { text: `${t.change_classification} · EBITDA ${fmt(t.computed_ebitda_impact_pct)}%` })]))) : null,
+      [el("dt", { text: t.fiscal_quarter_label }), el("dd", { text: `${t.change_classification} · ` + (t.factor_type === "qualitative" ? words(t.computed_qualitative_impact) || "not assessed" : `EBITDA ${fmt(t.computed_ebitda_impact_pct)}%`) })]))) : null,
     s.computation_notes ? el("p", { class: "empty-note", text: "Note: " + s.computation_notes }) : null);
 }
 
@@ -496,7 +531,8 @@ function context() {
     companies: companiesIn(q).map((c) => ({ id: c, name: coName(c), status: universe[c]?.universe_status, net: net(c, q) })),
     sensitivities: rowsFor(q).map((s) => { const r = impact(s); return { company: s.entity_id, factor: fName(s.factor_id), type: s.factor_type,
       rev_el: s.revenue_elasticity, ebitda_el: s.ebitda_elasticity, move: r.move, revenue_impact: r.rev, ebitda_impact: r.eb,
-      rating: s.qualitative_impact, confidence: s.confidence_score, calc: (s.calculation || "").slice(0, 400), pages: s.evidence_locator }; }),
+      rating: s.computed_qualitative_impact, exposure: s.impact_direction, exposure_strength: s.exposure_strength, quarter_move: s.applied_qualitative_move,
+      ebitda_el_range: s.ebitda_elasticity_low != null ? [s.ebitda_elasticity_low, s.ebitda_elasticity_high] : undefined, confidence: s.confidence_score, calc: (s.calculation || "").slice(0, 400), pages: s.evidence_locator }; }),
   }).slice(0, 180000);
 }
 async function ask(qtext) {
@@ -504,6 +540,7 @@ async function ask(qtext) {
   ctl = new AbortController(); $("ask-go").disabled = true; $("ask-stop").hidden = false; $("answer").textContent = "Thinking…";
   const prompt = "You answer questions about an equity research factor-impact dataset for NSE-listed companies. " +
     "Use only the JSON below. Numeric impacts are % of the company's quarterly base; qualitative ratings are never summed with numbers. " +
+    "A factor missing for a company has not been studied; never say it has no impact. " +
     "Name companies and factors, quote the numbers, mention low confidence (<0.5) where relevant, and keep it under 180 words in plain prose.\n\nDATA:\n" +
     context() + "\n\nQUESTION: " + qtext;
   try { await sample(prompt, { signal: ctl.signal, onText: ({ text }) => { $("answer").textContent = text; } }); }

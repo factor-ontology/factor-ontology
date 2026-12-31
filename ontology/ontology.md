@@ -1,5 +1,11 @@
 # Investment Ecosystem Ontology Specification
 
+> Version 0.5.1 (31 December 2026): a restated annual base can start from a chosen quarter (`effective_from_quarter`). See section 11.6.
+>
+> Version 0.5.0 (31 December 2026): section 11 adds input tags and ranges, a profit measure per business type, and coverage status, all optional. Sections 1–10 are unchanged. `ontology.json` holds the version number and the required fields.
+>
+> Version 0.4.0: qualitative factors split into exposure (sensitivity: `impact_direction`, `exposure_strength`) and quarterly reading (outlook: `expected_qualitative_move`); the quarter's `qualitative_impact` is derived. Factor gains `rise_means`. See section 11.3.
+>
 > Version 0.3.0 additions: factor-impact layer (factor registry, quarterly factor sensitivity, outlook, aggregate impact and actuals, source documents, investment universe). See section 11.
 >
 > Version 0.2.0 additions: valuation, ownership, executives, analyst estimates, management guidance, ESG, carbon emissions, credit ratings, employee headcount, intellectual property, auditors, hedges, related-party links, succession, and event linkage. See `ontology.json` `changelog` for details.
@@ -286,16 +292,16 @@ The ontology remains platform-agnostic, but maps naturally to Neo4j:
 - Keep reported values and estimated values distinguishable via `reported_or_estimated`.
 
 
-## 11. Factor-impact layer (v0.3.0)
+## 11. Factor-impact layer
 
-The ecosystem nodes above describe *what a company is connected to*. The factor-impact layer answers *what moves its revenue and EBITDA, how strongly, and what is expected this quarter*.
+The ecosystem nodes above describe *what a company is connected to*. The factor-impact layer answers *what moves its revenue and operating profit, how strongly, and what is expected this quarter*.
 
 ### 11.1 New nodes
 
 | Node type | Temporal strategy | Purpose |
 |---|---|---|
-| `Factor` | Stable node | One entry in the shared, growing factor registry. Never deleted, only retired. |
-| `FactorSensitivitySnapshot` | Snapshot (quarterly) | Strength of one factor on one company in one fiscal quarter. |
+| `Factor` | Stable node | One entry in the shared, growing factor registry. Never deleted, only retired. Qualitative factors define `rise_means`. |
+| `FactorSensitivitySnapshot` | Snapshot (quarterly) | Strength of one factor on one company in one fiscal quarter. For qualitative factors, exposure only. |
 | `FactorOutlookSnapshot` | Snapshot (quarterly) | Expected move of a factor in a quarter (shared, or company-specific). |
 | `AggregateImpactSnapshot` | Snapshot (quarterly, derived) | Net numeric impact on revenue and EBITDA, plus separate qualitative tally. |
 | `FactorActualSnapshot` | Snapshot (quarterly) | After results: realised versus predicted, for recalibration. |
@@ -315,13 +321,25 @@ The ecosystem nodes above describe *what a company is connected to*. The factor-
 
 ### 11.3 Three impact types
 
-| `factor_type` | `impact_basis` | Sensitivity fields | Outlook field | Quarterly numeric impact |
+| `factor_type` | `impact_basis` | Sensitivity fields | Outlook field | Quarterly impact |
 |---|---|---|---|---|
 | `continuous` | `elasticity_pct_per_1pct` | `revenue_elasticity`, `ebitda_elasticity` | `expected_move_pct` | elasticity × expected move (% of quarterly base) |
 | `event` | `pct_of_last_fy_revenue` or `inr_crore` | `event_magnitude`, `event_ebitda_margin_pct`, `execution_profile` | `probability` | magnitude × share executing this quarter × probability, expressed as % of quarterly base |
-| `qualitative` | `qualitative_scale` | `qualitative_impact` (very_negative … very_positive) | optional | **None.** Counted in a separate qualitative tally; never summed with numbers. |
+| `qualitative` | `qualitative_scale` | `impact_direction`, `exposure_strength` | `expected_qualitative_move` | **No number.** The build derives a label, counted in a separate tally and never summed with numbers. |
 
-Quarterly base = last full fiscal year revenue (or EBITDA) ÷ 4, taken from the latest annual `CorporateFinancialProfileSnapshot` that ends before the quarter starts.
+**Qualitative factors** keep three things apart:
+
+1. **Meaning** (`Factor.rise_means`): what a rise in the factor is, e.g. "rules become tighter". The same for every company.
+2. **Exposure** (`FactorSensitivitySnapshot`): whether a rise helps or hurts this company (`impact_direction`: positive, negative, neutral) and how much it matters (`exposure_strength`: low, medium, high). For a two-sided factor, record the net direction and explain both sides in the rationale. `critical` stays valid only because signed-off FY27Q2 records use it; do not use it in new records.
+3. **Outlook** (`FactorOutlookSnapshot`): how the factor plays out this quarter (`expected_qualitative_move`: strong_fall, fall, flat, rise, strong_rise). Shared across companies for market-wide themes.
+
+The build derives `qualitative_impact` (very_negative … very_positive) as exposure × move. A fall in a factor whose rise helps is negative; a fall in one whose rise hurts is positive; flat is neutral. Never write the label by hand.
+
+The label is sign(direction) × move score (strong_fall −2, fall −1, flat 0, rise +1, strong_rise +2). `exposure_strength` is shown next to it and does not change it. Without an outlook the impact is not assessed: it is left out of the tally, with a warning.
+
+Actuals record `actual_qualitative_move` with `predicted_qualitative_impact` and `realised_qualitative_impact`.
+
+**Quarterly base** = last full fiscal year revenue (or operating profit) ÷ 4, taken from the latest annual `CorporateFinancialProfileSnapshot` that ends before the quarter starts and is in effect for that quarter (section 11.6). Also store the latest reported quarter, and state in the PR how far it is from the base. For a fast-growing company the percentages overstate the effect on today's business.
 
 Event EBITDA impact = event revenue amount × `event_ebitda_margin_pct`, as % of quarterly EBITDA base.
 
@@ -333,7 +351,35 @@ When a policy or theme has a money effect that flows through another factor (e.g
 
 Indian fiscal year: `FY27Q1` = 1 Apr–30 Jun 2026, `FY27Q2` = Jul–Sep 2026, `FY27Q3` = Oct–Dec 2026, `FY27Q4` = Jan–Mar 2027. A quarter folder holds the *forecast* for that quarter (built from the previous quarter's documents) and, once results are out, its actuals.
 
-### 11.6 Instance file layout
+### 11.6 Profit measure
+
+Fields named `ebitda` hold operating profit on the measure that suits the business, named in `profit_measure`:
+
+| Business | Revenue | `profit_measure` |
+|---|---|---|
+| Most companies | Revenue from operations | `ebitda` (before other income) |
+| Lenders (banks, NBFCs, microfinance, home finance) | Net income after interest cost | `pre_provision_operating_profit` |
+| Wealth and asset managers | Revenue from operations | `operating_profit_before_tax` (before other income) |
+
+Loan losses are outside the lenders' measure and must be flagged where they matter. A change of measure starts in a new forecast quarter, never in a signed-off one.
+
+To change the base, keep the old annual record and add a second one for the same year with its own `id` and `effective_from_quarter`. The build uses the new record from that quarter on and the old one for every earlier quarter, so signed-off results do not move. Without `effective_from_quarter` a record applies to every quarter after its year ends. Never edit the old record. Elasticities depend on the base, so rework them in the quarter where the new base starts.
+
+### 11.7 Inputs and ranges
+
+Each input to a numeric sensitivity is `sourced` (document and page) or `assumed` (reason, low and high). The low and high elasticities follow from the input ranges. A range that crosses zero means the direction is uncertain.
+
+### 11.8 Coverage status
+
+| Status | Meaning | Recorded as |
+|---|---|---|
+| Linked | The factor affects the company | A `FactorSensitivitySnapshot` for the quarter |
+| Not applicable | Checked, and it does not affect the company | A record in `coverage.jsonl`, with a reason |
+| Not studied | Nobody has checked | No record |
+
+Tools and dashboards must never show "not studied" as "no impact".
+
+### 11.9 Instance file layout
 
 ```
 registry/factors.jsonl                      Factor
@@ -344,13 +390,25 @@ registry/outlook/<FYxxQn>.jsonl             FactorOutlookSnapshot for shared fac
 companies/<entity_id>/entity.json           CorporateEntity
 companies/<entity_id>/nodes.jsonl           nodes owned by the company (plants, mines, brands, segments)
 companies/<entity_id>/edges.jsonl           dated ecosystem edges (SUPPLIES_TO, SENSITIVE_TO, REPRESENTS ...)
-companies/<entity_id>/financials.jsonl      CorporateFinancialProfileSnapshot (annual base)
+companies/<entity_id>/financials.jsonl      CorporateFinancialProfileSnapshot (annual base, latest quarter)
 companies/<entity_id>/quarters/<FYxxQn>/
     factor_sensitivities.jsonl              FactorSensitivitySnapshot
     factor_outlook.jsonl                    FactorOutlookSnapshot (company-specific factors)
+    coverage.jsonl                          factor_coverage: factors checked and ruled out
     aggregate_impact.json                   AggregateImpactSnapshot (generated by tools/build.py)
     actuals.jsonl                           FactorActualSnapshot (after results)
 sources/sources.jsonl                       SourceDocument
 ```
 
-Every record carries `node_type` (or `edge_type`) plus the required properties listed in `ontology.json`, including provenance.
+Every node and edge record carries `node_type` (or `edge_type`) plus the required properties listed in `ontology.json`, including provenance.
+
+### 11.10 Fields added in v0.5.0
+
+`inputs`, `revenue_elasticity_low`, `revenue_elasticity_high`, `ebitda_elasticity_low`, `ebitda_elasticity_high`, `profit_measure` and `coverage.jsonl` were added in v0.5.0. All are optional, so earlier records stay valid. When present, the build checks them:
+
+- `inputs`: each has a `name`, a numeric `value` and a `status`. `sourced` needs `document_id` (logged in `sources.jsonl`) and `locator`; `assumed` needs `reason`, `low` and `high`, with the value inside the range.
+- Elasticity ranges: `_low` and `_high` come as a pair, on continuous factors only, with the central elasticity inside. A range that crosses zero gives a warning.
+- `profit_measure`: one of the three values in section 11.6.
+- `coverage.jsonl`: `not_applicable` only, with a reason, and not for a factor that also has a sensitivity that quarter.
+
+None of these fields changes `aggregate_impact.json`. They reach the DuckDB file and the dashboard data.
