@@ -36,6 +36,8 @@ ENUM_FIELDS = {
     "reported_or_estimated": "reported_or_estimated",
     "impact_direction": "impact_direction",
     "entity_type": "entity_type",
+    "profit_measure": "profit_measure",
+    "coverage_status": "coverage_status",
 }
 # `status` means factor_status only on Factor records
 NODE_ENUM_OVERRIDES = {"Factor": {"status": "factor_status"}}
@@ -66,6 +68,11 @@ def node_types(catalog: dict) -> dict:
 
 def edge_types(catalog: dict) -> dict:
     return {e["type"]: e for e in catalog["edge_types"]}
+
+
+def record_types(catalog: dict) -> dict:
+    """Record shapes that are not graph nodes or edges (factor_coverage, sensitivity_input)."""
+    return {r["type"]: r for r in catalog.get("record_types", [])}
 
 
 def read_jsonl(path: Path) -> list[tuple[int, dict]]:

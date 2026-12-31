@@ -1,6 +1,6 @@
 {
   "ontology_id": "investment_ecosystem_ontology",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "generated_on": "2026-10-18",
   "description": "Graph-database-agnostic ontology library for investment ecosystem analysis, with a factor-impact layer linking factors to company revenue and EBITDA by quarter.",
   "changelog": [
@@ -23,6 +23,11 @@
       "version": "0.4.0",
       "date": "2026-10-20",
       "summary": "Qualitative factors split into exposure and quarterly reading, mirroring continuous factors. Factor gains rise_means (what a rise in the factor is). FactorSensitivitySnapshot for a qualitative factor records exposure only: impact_direction (effect on the company when the factor rises; positive, negative or neutral) and exposure_strength (low, medium, high, critical); qualitative_impact is no longer authored on sensitivities. FactorOutlookSnapshot records how the factor plays out in the quarter as expected_qualitative_move (new enum qualitative_move: strong_fall, fall, flat, rise, strong_rise), replacing expected_qualitative; qualitative outlooks can be shared across companies. The quarter's qualitative impact is derived: direction (+1/0/-1) x move score (-2..+2), labelled on the qualitative_impact scale. FactorActualSnapshot gains actual_qualitative_move, predicted_qualitative_impact and realised_qualitative_impact."
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-31",
+      "summary": "Optional fields; no existing record changes. FactorSensitivitySnapshot gains inputs (each input tagged sourced or assumed) and revenue_elasticity_low/_high and ebitda_elasticity_low/_high. CorporateFinancialProfileSnapshot gains profit_measure and fiscal_quarter_label. New record type factor_coverage (quarters/<FYxxQn>/coverage.jsonl) records factors checked and found not applicable. New enumerations profit_measure, input_status and coverage_status. Aggregate impact calculation unchanged."
     }
   ],
   "design_choices": {
@@ -268,6 +273,18 @@
       "broker_report",
       "news",
       "other"
+    ],
+    "profit_measure": [
+      "ebitda",
+      "pre_provision_operating_profit",
+      "operating_profit_before_tax"
+    ],
+    "input_status": [
+      "sourced",
+      "assumed"
+    ],
+    "coverage_status": [
+      "not_applicable"
     ]
   },
   "common_property_groups": {
@@ -440,9 +457,11 @@
       "optional_properties": [
         "fiscal_year",
         "fiscal_quarter",
+        "fiscal_quarter_label",
         "revenue",
         "gross_profit",
         "ebitda",
+        "profit_measure",
         "ebit",
         "net_income",
         "free_cash_flow",
@@ -1779,6 +1798,10 @@
       "optional_properties": [
         "revenue_elasticity",
         "ebitda_elasticity",
+        "revenue_elasticity_low",
+        "revenue_elasticity_high",
+        "ebitda_elasticity_low",
+        "ebitda_elasticity_high",
         "event_magnitude",
         "event_ebitda_margin_pct",
         "execution_profile",
@@ -1787,6 +1810,7 @@
         "lag_quarters",
         "include_in_aggregate",
         "calculation",
+        "inputs",
         "evidence_document_ids",
         "evidence_locator",
         "previous_value_note",
@@ -4031,6 +4055,45 @@
         "evidence_locator"
       ],
       "provenance_required": true
+    }
+  ],
+  "record_types": [
+    {
+      "type": "factor_coverage",
+      "description": "A factor that was checked and does not affect the company in the quarter. A factor with a sensitivity is linked; a factor with neither record is not studied. Not a graph node.",
+      "file": "companies/<entity_id>/quarters/<FYxxQn>/coverage.jsonl",
+      "required_properties": [
+        "id",
+        "fiscal_quarter_label",
+        "entity_id",
+        "factor_id",
+        "coverage_status",
+        "reason",
+        "as_of_date"
+      ],
+      "optional_properties": [
+        "evidence_document_ids",
+        "evidence_locator",
+        "notes"
+      ]
+    },
+    {
+      "type": "sensitivity_input",
+      "description": "One entry in FactorSensitivitySnapshot.inputs. Sourced inputs also need document_id and locator; assumed inputs also need reason, low and high.",
+      "file": "nested in factor_sensitivities.jsonl",
+      "required_properties": [
+        "name",
+        "value",
+        "status"
+      ],
+      "optional_properties": [
+        "unit",
+        "low",
+        "high",
+        "document_id",
+        "locator",
+        "reason"
+      ]
     }
   ],
   "neo4j_mapping_notes": {

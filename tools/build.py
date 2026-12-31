@@ -49,6 +49,9 @@ def compute(data: repo_data.RepoData):
                          "computed_qualitative_impact": c.qualitative_impact,
                          "impact_direction": s.get("impact_direction"),
                          "exposure_strength": s.get("exposure_strength"),
+                         # optional since v0.5.0; carried through, never used in the aggregate
+                         **{k: s.get(k) for k in validate_instances.RANGE_FIELDS},
+                         "inputs": s.get("inputs"),
                          "included_in_aggregate": c.included,
                          "computation_notes": "; ".join(c.notes) or None})
         aggregates.append(impact.aggregate(eid, q, contribs, base, recs))
@@ -61,6 +64,11 @@ def write_aggregates(aggregates):
         text = json.dumps(a, indent=2, ensure_ascii=False) + "\n"
         if not path.exists() or path.read_text() != text:
             path.write_text(text)
+
+
+def financial_rows(data):
+    return [dict(r.data, entity_id=r.folder_entity, profit_measure=r.data.get("profit_measure"))
+            for r in data.of("CorporateFinancialProfileSnapshot")]
 
 
 def build_duckdb(data, aggregates, rows, out: Path):
@@ -82,13 +90,19 @@ def build_duckdb(data, aggregates, rows, out: Path):
     nodes = lambda t: [dict(r.data, _file=r.where) for r in data.of(t)]  # noqa: E731
     table("factors", nodes("Factor"))
     table("entities", nodes("CorporateEntity"))
-    table("financials", [dict(r.data, entity_id=r.folder_entity) for r in data.of("CorporateFinancialProfileSnapshot")])
-    table("sensitivities", rows)
+    table("financials", financial_rows(data))
+    table("sensitivities", [dict(r, inputs=json.dumps(r["inputs"]) if r["inputs"] else None) for r in rows])
     table("outlooks", nodes("FactorOutlookSnapshot"))
     table("actuals", nodes("FactorActualSnapshot"))
     table("sources", nodes("SourceDocument"))
     table("aggregates", [{k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in a.items()}
                          for a in aggregates])
+
+    # factors checked and ruled out; a factor with neither a sensitivity nor a row here is "not studied"
+    cols = ("id", "entity_id", "fiscal_quarter_label", "factor_id", "coverage_status", "reason", "as_of_date")
+    con.execute(f"CREATE TABLE coverage ({', '.join(c + ' VARCHAR' for c in cols)})")
+    for r in data.coverage:
+        con.execute(f"INSERT INTO coverage VALUES ({', '.join('?' * len(cols))})", [r.data.get(c) for c in cols])
 
     # materialise edges: authored + derived from foreign keys
     edges = [dict(r.data) for r in data.edges]
@@ -109,6 +123,10 @@ def build_duckdb(data, aggregates, rows, out: Path):
         CREATE VIEW exposure AS
         SELECT s.fiscal_quarter_label AS quarter, s.factor_id, f.factor_name, f.factor_category, s.factor_type,
                s.entity_id, s.revenue_elasticity, s.ebitda_elasticity, s.event_magnitude,
+               TRY_CAST(s.revenue_elasticity_low AS DOUBLE) AS revenue_elasticity_low,
+               TRY_CAST(s.revenue_elasticity_high AS DOUBLE) AS revenue_elasticity_high,
+               TRY_CAST(s.ebitda_elasticity_low AS DOUBLE) AS ebitda_elasticity_low,
+               TRY_CAST(s.ebitda_elasticity_high AS DOUBLE) AS ebitda_elasticity_high,
                s.impact_direction, s.exposure_strength, s.applied_qualitative_move AS qualitative_move,
                s.computed_qualitative_impact AS qualitative_impact,
                s.computed_revenue_impact_pct, s.computed_ebitda_impact_pct, s.change_classification, s.confidence_score
@@ -124,7 +142,9 @@ def dashboard_payload(data, aggregates, rows):
         "factors": [clean(r.data) for r in data.of("Factor")],
         "entities": [clean(r.data) for r in data.of("CorporateEntity")],
         "universe": [r.data for r in data.edges if r.data.get("edge_type") == "IN_UNIVERSE"],
+        "financials": [clean(f) for f in financial_rows(data)],
         "sensitivities": rows,
+        "coverage": [r.data for r in data.coverage],
         "outlooks": [r.data for r in data.of("FactorOutlookSnapshot")],
         "aggregates": aggregates,
         "actuals": [r.data for r in data.of("FactorActualSnapshot")],
