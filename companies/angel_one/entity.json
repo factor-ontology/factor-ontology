@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "angel_one",
+  "entity_id": "angel_one",
+  "legal_name": "Angel One Limited",
+  "short_name": "Angel One",
+  "jurisdiction_iso": "IN",
+  "ticker": "ANGELONE",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.angelone.in",
+  "fiscal_year_end_month": 3,
+  "source_name": "Angel One Q2 FY27 investor presentation (15 Oct 2026); PDF p.1, p.34; ISIN not in the uploaded documents, left blank",
+  "source_url": "doc://angel_one-fy27q2-presentation",
+  "as_of_date": "2026-10-15",
+  "confidence_score": 0.95
+}
