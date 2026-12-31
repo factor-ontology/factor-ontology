@@ -64,6 +64,7 @@ ORDER BY computed_ebitda_impact_pct;
 - Neo4j (AuraDB) is refreshed from `main` on every merge by `.github/workflows/neo4j-sync.yml`; explore it with Bloom using `bloom/perspective.json`. See `docs/graph.md`.
 - The dashboard is a private claude.ai artifact (URL in `dashboard/artifact.json`), republished after each merged data PR.
 - The scenario app (`dashboard/app.html`) shows the same data in five screens: scenario, sales desk, companies, review and factor library. It reuses the Console's engine, so change the arithmetic only in `template.html`. To open it: download `factor-scenarios` from the latest `validate` run under Actions, unzip it and open `app.html`.
+- **Public site:** `.github/workflows/pages.yml` publishes the scenario app on GitHub Pages after every merge to `main`. Anyone can open it and read all the company models in it. It leaves out universe and position data and file names, and it stops if a model cites broker research.
 
 ## Process
 

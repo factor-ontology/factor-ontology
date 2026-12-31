@@ -2,6 +2,7 @@
 """Render the dashboard pages from build/dashboard_data.json.
 
   python3 tools/build.py && python3 tools/dashboard.py      -> build/dashboard.html and build/app.html
+  python3 tools/dashboard.py --public                       -> build/site/index.html, for GitHub Pages
 
 dashboard.html is the Factor Impact Console. app.html is the five-screen scenario app; it reuses the
 Console's data and engine (the engine:a and engine:b blocks in template.html), so the two always agree.
@@ -101,8 +102,25 @@ def engine() -> str:
     return "\n".join(p[1] for p in parts)
 
 
-def render_app(data_path: Path, out_path: Path) -> Path:
-    data = json.dumps(slim(json.loads(data_path.read_text())), ensure_ascii=False, separators=(",", ":"))
+def public(payload: dict) -> dict:
+    """What the public site may hold: no universe or position data, file names or broker research."""
+    out = {**payload, "universe": []}
+    broker = {s["id"] for s in payload["sources"] if s.get("document_type") == "broker_report"}
+    rest = json.dumps({k: v for k, v in payload.items() if k != "sources"}, ensure_ascii=False)
+    cited = sorted(b for b in broker if b in rest)
+    if cited:
+        raise SystemExit(f"Not published: the data cites broker research, which can't go on a public page: {', '.join(cited)}")
+    out["sources"] = [{**{k: v for k, v in s.items() if k != "file_name"},
+                       **({"source_name": "Internal research note"} if s.get("document_type") == "business_model_note" else {})}
+                      for s in payload["sources"] if s["id"] not in broker]
+    return out
+
+
+def render_app(data_path: Path, out_path: Path, is_public: bool = False) -> Path:
+    payload = slim(json.loads(data_path.read_text()))
+    if is_public:
+        payload = public(payload)
+    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     data = data.replace("</", "<\\/").replace("<!--", "<\\!--")
     html = APP.read_text()
     for mark in (PLACEHOLDER, ENGINE):
@@ -127,6 +145,12 @@ def render(data_path: Path, out_path: Path) -> Path:
 
 def main() -> int:
     src = DATA_ROOT / "build" / "dashboard_data.json"
+    if "--public" in sys.argv[1:] and src.exists():
+        site = DATA_ROOT / "build" / "site"
+        site.mkdir(exist_ok=True)
+        out = render_app(src, site / "index.html", is_public=True)
+        print(f"wrote {out.relative_to(DATA_ROOT)} ({out.stat().st_size / 1024:.0f} KB), for the public site")
+        return 0
     if not src.exists():
         print("build/dashboard_data.json not found — run python3 tools/build.py first.")
         return 1
