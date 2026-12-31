@@ -1,5 +1,7 @@
 # Investment Ecosystem Ontology Specification
 
+> Version 0.5.1 (31 December 2026): a restated annual base can start from a chosen quarter (`effective_from_quarter`). See section 11.6.
+>
 > Version 0.5.0 (31 December 2026): section 11 adds input tags and ranges, a profit measure per business type, and coverage status, all optional. Sections 1–10 are unchanged. `ontology.json` holds the version number and the required fields.
 >
 > Version 0.4.0: qualitative factors split into exposure (sensitivity: `impact_direction`, `exposure_strength`) and quarterly reading (outlook: `expected_qualitative_move`); the quarter's `qualitative_impact` is derived. Factor gains `rise_means`. See section 11.3.
@@ -337,7 +339,7 @@ The label is sign(direction) × move score (strong_fall −2, fall −1, flat 0,
 
 Actuals record `actual_qualitative_move` with `predicted_qualitative_impact` and `realised_qualitative_impact`.
 
-**Quarterly base** = last full fiscal year revenue (or operating profit) ÷ 4, taken from the latest annual `CorporateFinancialProfileSnapshot` that ends before the quarter starts. Also store the latest reported quarter, and state in the PR how far it is from the base. For a fast-growing company the percentages overstate the effect on today's business.
+**Quarterly base** = last full fiscal year revenue (or operating profit) ÷ 4, taken from the latest annual `CorporateFinancialProfileSnapshot` that ends before the quarter starts and is in effect for that quarter (section 11.6). Also store the latest reported quarter, and state in the PR how far it is from the base. For a fast-growing company the percentages overstate the effect on today's business.
 
 Event EBITDA impact = event revenue amount × `event_ebitda_margin_pct`, as % of quarterly EBITDA base.
 
@@ -360,6 +362,8 @@ Fields named `ebitda` hold operating profit on the measure that suits the busine
 | Wealth and asset managers | Revenue from operations | `operating_profit_before_tax` (before other income) |
 
 Loan losses are outside the lenders' measure and must be flagged where they matter. A change of measure starts in a new forecast quarter, never in a signed-off one.
+
+To change the base, keep the old annual record and add a second one for the same year with its own `id` and `effective_from_quarter`. The build uses the new record from that quarter on and the old one for every earlier quarter, so signed-off results do not move. Without `effective_from_quarter` a record applies to every quarter after its year ends. Never edit the old record. Elasticities depend on the base, so rework them in the quarter where the new base starts.
 
 ### 11.7 Inputs and ranges
 

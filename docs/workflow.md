@@ -110,7 +110,7 @@ Fields named `ebitda` hold the measure below. Use one measure for a company thro
 
 For lenders, loan losses are not in this measure. Say so, and flag any factor that acts mainly through loan losses.
 
-Do not change the measure in signed-off quarters. If a company was built on another measure, tell the user and make the change in the next forecast quarter.
+Do not change the measure in signed-off quarters. If a company was built on another measure, tell the user and make the change in the next forecast quarter: keep the old annual record in `financials.jsonl`, add a second one for the same year with `effective_from_quarter` set to that quarter, and mark the affected sensitivities `reweighted`.
 
 ## PR summary (top of every pull request)
 

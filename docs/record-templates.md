@@ -201,6 +201,30 @@ Fields marked **new** were added in ontology v0.5.0 (31 December 2026): `inputs`
 }
 ```
 
+## Financial base: restated from a later quarter — `companies/<entity_id>/financials.jsonl`
+
+Only when the revenue or profit measure changes. Keep the original record unchanged and add this one. The build uses it from `effective_from_quarter` on.
+
+```json
+{
+  "node_type": "CorporateFinancialProfileSnapshot",
+  "id": "fin:demo_engineering:FY26:from-FY27Q4",
+  "snapshot_frequency": "annual",
+  "effective_from_quarter": "FY27Q4",
+  "period_start_date": "2025-04-01",
+  "period_end_date": "2026-03-31",
+  "currency_iso": "INR",
+  "revenue": 500.0,
+  "ebitda": 110.0,
+  "profit_measure": "ebitda",
+  "fiscal_year": 2026,
+  "source_name": "synthetic test: restated without other income",
+  "source_url": "test://",
+  "as_of_date": "2026-12-31",
+  "confidence_score": 0.7
+}
+```
+
 ## Financial base: latest quarter — `companies/<entity_id>/financials.jsonl`
 
 For comparison only. The quarterly base used by the build stays the last full year ÷ 4.

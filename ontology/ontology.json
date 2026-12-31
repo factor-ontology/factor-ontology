@@ -1,6 +1,6 @@
 {
   "ontology_id": "investment_ecosystem_ontology",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "generated_on": "2026-10-18",
   "description": "Graph-database-agnostic ontology library for investment ecosystem analysis, with a factor-impact layer linking factors to company revenue and EBITDA by quarter.",
   "changelog": [
@@ -28,6 +28,11 @@
       "version": "0.5.0",
       "date": "2026-12-31",
       "summary": "Optional fields; no existing record changes. FactorSensitivitySnapshot gains inputs (each input tagged sourced or assumed) and revenue_elasticity_low/_high and ebitda_elasticity_low/_high. CorporateFinancialProfileSnapshot gains profit_measure and fiscal_quarter_label. New record type factor_coverage (quarters/<FYxxQn>/coverage.jsonl) records factors checked and found not applicable. New enumerations profit_measure, input_status and coverage_status. Aggregate impact calculation unchanged."
+    },
+    {
+      "version": "0.5.1",
+      "date": "2026-12-31",
+      "summary": "CorporateFinancialProfileSnapshot gains optional effective_from_quarter, so a restated annual base (for example a changed revenue or profit measure) applies from a chosen quarter and leaves earlier quarters on the original record. No existing record or result changes."
     }
   ],
   "design_choices": {
@@ -458,6 +463,7 @@
         "fiscal_year",
         "fiscal_quarter",
         "fiscal_quarter_label",
+        "effective_from_quarter",
         "revenue",
         "gross_profit",
         "ebitda",
