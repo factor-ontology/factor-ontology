@@ -1,0 +1,17 @@
+{
+  "node_type": "CorporateEntity",
+  "id": "motilal_oswal",
+  "entity_id": "motilal_oswal",
+  "legal_name": "Motilal Oswal Financial Services Limited",
+  "short_name": "Motilal Oswal",
+  "jurisdiction_iso": "IN",
+  "ticker": "MOTILALOFS",
+  "exchange": "NSE",
+  "entity_type": "public_company",
+  "company_website": "https://www.motilaloswalgroup.com",
+  "fiscal_year_end_month": 3,
+  "source_name": "Motilal Oswal Q2 and H1 FY27 press release and investor presentation (29 Oct 2026) p.1 (NSE symbol, BSE 532892); ISIN not in the uploaded documents, left blank",
+  "source_url": "doc://motilal_oswal-fy27q2-presentation",
+  "as_of_date": "2026-10-29",
+  "confidence_score": 0.95
+}
