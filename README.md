@@ -20,7 +20,7 @@ companies/<entity_id>/
 sources/sources.jsonl  every processed document, fingerprinted (never re-uploaded)
 tools/               validators, impact engine, build, Neo4j export, dashboard renderer
 bloom/               Bloom perspective + Cypher cheat-sheet (see docs/graph.md)
-dashboard/           dashboard page template + its artifact URL
+dashboard/           template.html (Factor Impact Console), app.html (five-screen scenario app), artifact URL
 docs/                workflow.md, record-templates.md, project-instructions.md
 tests/               end-to-end test on a synthetic company
 build/               generated, git-ignored: factor_ontology.duckdb, graph.json, dashboard_data.json, dashboard.html
@@ -46,7 +46,7 @@ python3 tools/build.py                  # validate, write aggregate_impact.json 
 python3 tools/build.py --check          # same checks, writes nothing
 python3 tests/test_pipeline.py          # end-to-end test with hand-checked maths
 python3 tests/test_dashboard.py         # scenario arithmetic on the page = the build's (needs playwright)
-python3 tools/dashboard.py              # render build/dashboard.html (published as a private artifact)
+python3 tools/dashboard.py              # render build/dashboard.html (published as a private artifact) and build/app.html
 python3 tools/export_neo4j.py --dry-run # what would load into Neo4j (CI does the real export on merge)
 ```
 
@@ -63,6 +63,7 @@ ORDER BY computed_ebitda_impact_pct;
 
 - Neo4j (AuraDB) is refreshed from `main` on every merge by `.github/workflows/neo4j-sync.yml`; explore it with Bloom using `bloom/perspective.json`. See `docs/graph.md`.
 - The dashboard is a private claude.ai artifact (URL in `dashboard/artifact.json`), republished after each merged data PR.
+- The scenario app (`dashboard/app.html`) shows the same data in five screens: scenario, sales desk, companies, review and factor library. It reuses the Console's engine, so change the arithmetic only in `template.html`. To open it: download `factor-scenarios` from the latest `validate` run under Actions, unzip it and open `app.html`.
 
 ## Process
 

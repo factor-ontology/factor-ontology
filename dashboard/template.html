@@ -267,6 +267,7 @@ svg.net .lnk.pos { stroke: var(--pos); } svg.net .lnk.neg { stroke: var(--neg); 
 const DATA = /*__DASHBOARD_DATA__*/null;
 (function () {
 "use strict";
+/* engine:a:start (shared with dashboard/app.html) */
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -309,6 +310,8 @@ function profitMeasure(eid, q) {
     qkey(x.effective_from_quarter) <= qkey(q)).sort((a, b) => b.period_end_date.localeCompare(a.period_end_date) || qkey(b.effective_from_quarter) - qkey(a.effective_from_quarter))[0];
   return PROFIT[f?.profit_measure] || null;
 }
+
+/* engine:a:end */
 
 const state = { quarter: startQuarter, metric: "ebitda", company: null, factor: null };
 try { const m = localStorage.getItem("fic.metric"); if (m === "revenue" || m === "ebitda") state.metric = m; } catch (e) {}
@@ -538,6 +541,7 @@ function renderNetwork(c) {
 }
 
 /* ---------- scenario ---------- */
+/* engine:b:start (shared with dashboard/app.html) */
 // each company answers with its latest approved model, so companies on different quarters can be compared
 const QMOVES = ["strong_fall", "fall", "flat", "rise", "strong_rise"], QM = { strong_fall: -2, fall: -1, flat: 0, rise: 1, strong_rise: 2 };
 const QLABEL = { "-2": "very_negative", "-1": "negative", 0: "neutral", 1: "positive", 2: "very_positive" };
@@ -616,6 +620,7 @@ function valid(f, v) {   // saved scenarios are read back as data: accept only s
   if (t === "event") { const p = num(v.prob, 0, 1), h = num(v.share, 0, 1); return p == null || h == null ? null : { prob: p, share: h }; }
   return QMOVES.includes(v.q) ? { q: v.q } : null;
 }
+/* engine:b:end */
 function loadItems(raw, plus) {
   sc.items = {}; for (const [f, v] of Object.entries(raw || {})) { const ok = valid(f, v); if (ok) sc.items[f] = ok; }
   sc.plus = !!plus; sc.example = false; renderPick(); renderCards(); renderResults();
