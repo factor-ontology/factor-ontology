@@ -1,0 +1,228 @@
+<style>
+/* Factor scenarios: five screens over the same data and the same arithmetic as the Factor Impact Console.
+   The engine comes from dashboard/template.html (engine:a and engine:b blocks); never copy it here. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mut:light-dark(#4b555b,#a4b2b4);--line:light-dark(#c9d1d1,#2f3c3f);--soft:light-dark(#eef3f3,#172124);--teal:light-dark(#0b5d63,#6cc8cf);--on:light-dark(#fff,#0d1416);--loss:light-dark(#a32a3f,#f08a98);--bar:light-dark(#0b5d63,#0a3f44);--warn:light-dark(#fbe9c0,#4a3a10);--wink:light-dark(#5a3d00,#f6dc9a);--up2:light-dark(#b9d8d9,#1f5055);--dn2:light-dark(#ecc5cb,#5c2a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,p,ul{margin:0}h1{font:400 clamp(30px,4vw,40px)/1.12 "Libre Caslon Text",Georgia,serif;text-wrap:balance}h2{font-size:18px;font-weight:600}h3{font-size:20px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--teal)}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.m{color:var(--mut)}.s{font-size:14px}.up{color:var(--teal)}.dn{color:var(--loss)}.n{font-variant-numeric:tabular-nums}
+header{background:var(--bar);color:#fff;padding:14px max(16px,2.4vw);display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between}
+header b{font:400 22px "Libre Caslon Text",Georgia,serif}nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:4px}nav a[aria-current]{background:#fff;color:#0b5d63;font-weight:600}
+main{flex:1;display:flex}main>section{flex:1;display:flex;flex-wrap:wrap;align-items:stretch}
+.side{flex:1 1 340px;background:var(--soft);padding:32px max(16px,2.4vw);display:flex;flex-direction:column;gap:22px}
+.body{flex:999 1 560px;padding:32px max(16px,2.9vw) 40px;display:flex;flex-direction:column;gap:24px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.col{display:flex;flex-direction:column;gap:6px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--teal);border-radius:4px;background:transparent;color:var(--teal);text-decoration:none}
+.btn.on,.btn[aria-pressed=true]{background:var(--teal);color:var(--on);font-weight:600}.lnk{border:0;background:none;color:var(--teal);text-decoration:underline;min-height:44px;padding:0 4px;font-size:14px}
+input:not([type=checkbox]):not([type=range]),select,textarea{min-height:44px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);padding:6px 10px;max-width:100%}
+input[type=checkbox]{width:22px;height:22px;margin:1px 0 0;accent-color:var(--teal);flex:none}input[type=range]{accent-color:var(--teal);height:44px;margin:0;flex:1}
+.set{display:flex;gap:10px;align-items:center}.set input[type=number]{width:88px;text-align:right}
+.tag{display:inline-block;border-radius:3px;padding:1px 8px;font-size:14px;font-weight:600;background:var(--teal);color:var(--on)}.tag.w{background:var(--warn);color:var(--wink)}
+.co{border-top:1px solid var(--line);padding:18px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.co>:nth-child(1){flex:1 1 170px}.co>:nth-child(2){flex:3 1 260px}.co>:nth-child(3){flex:0 1 180px;text-align:right}
+.big{font:400 34px/1.1 "Libre Caslon Text",Georgia,serif;white-space:nowrap}
+.track{position:relative;height:28px;background:var(--soft)}.track i{position:absolute;top:0;bottom:0}.track i.v{top:9px;bottom:9px}.track::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}thead th{font-size:14px;font-weight:500;color:var(--mut)}td.r,th.r{text-align:right;white-space:nowrap}tbody th{font-weight:600}
+tr[aria-selected=true]{background:var(--soft)}.inl{border:0;background:none;padding:0;text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;min-height:28px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.rule{border-top:1px solid var(--line);padding-top:20px}
+.lab{display:flex;gap:12px;align-items:flex-start;cursor:pointer}ul.p{list-style:none;padding:0;display:grid;gap:14px}
+textarea{width:100%;height:300px;padding:14px;resize:vertical}footer{padding:14px max(16px,2.4vw);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+</style>
+<header><b>Factor scenarios</b><nav aria-label="Main" id="nav"></nav></header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script>
+const DATA = /*__DASHBOARD_DATA__*/null;
+(function () {
+"use strict";
+/*__ENGINE__*/
+/* ---------- shared bits ---------- */
+const REPO = "https://github.com/factor-ontology/factor-ontology";
+const VIEWS = [["scenario", "Scenario"], ["sales", "Sales desk"], ["companies", "Companies"], ["review", "Review"], ["library", "Factor library"]];
+const pctv = (v, d = 1) => v == null ? "–" : (Math.abs(v) < 0.5 / 10 ** d ? "" : v > 0 ? "+" : "−") + Math.abs(v).toFixed(d) + "%";
+const crore = (v) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + "₹" + Math.abs(v).toFixed(1) + " cr";
+const tone = (v, bad) => v == null || Math.abs(v) < 0.05 ? "" : (v > 0) !== !!bad ? "up" : "dn";
+const cap = (t) => t ? t[0].toUpperCase() + t.slice(1) : "";
+const profit = (b) => MEASURE[b?.measure] || "operating profit";
+const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fs." + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("fs." + k, JSON.stringify(v)); } catch (e) {} } };
+const ui = { co: allCos[0], f: null, q: "", kind: "", cat: "", who: null, notes: {}, desk: [] };
+const picked = () => Object.keys(sc.items);
+const results = () => allCos.map(company).filter((r) => r.chosen.length).sort((a, b) => (b.eb ?? 0) - (a.eb ?? 0));
+// one direction per company: the number if there is one, else the ratings when they agree
+function lean(r) {
+  if (r.eb != null && Math.abs(r.eb) >= 0.05) return Math.sign(r.eb);
+  const s = [...new Set(r.ratings.map(([, l]) => Math.sign(QUAL[l] ?? 0)).filter(Boolean))];
+  return s.length === 1 ? s[0] : 0;
+}
+const moveText = (f, v) => { const t = factors[f].factor_type;
+  return t === "continuous" ? `${fName(f)} ${fmt(v.move, 2).replace(/\.?0+$/, "") || "0"}${isPP(f) ? " points" : "%"}` : t === "event" ? `${fName(f)} ${Math.round(v.prob * 100)}% likely` : `${fName(f)}: ${words(v.q)}`; };
+const save = () => store.set("items", sc.items);
+const go = (v) => { if (location.hash === "#" + v) draw(); else location.hash = v; };
+
+/* ---------- 1. scenario ---------- */
+function control(f) {
+  const fac = factors[f], it = sc.items[f], t = fac.factor_type, pp = isPP(f), who = usedBy(f), d = defaults(f);
+  const slide = (id, label, v, lo, hi, step, unit, set) => {
+    const a = { min: lo, max: hi, step, value: v, "aria-label": label }, r = el("input", { type: "range", id: id + "-r", ...a }), n = el("input", { type: "number", id: id + "-n", ...a });
+    r.addEventListener("input", () => { n.value = r.value; set(+r.value); touch(); });
+    n.addEventListener("input", () => { const x = Math.max(lo, Math.min(hi, +n.value)); if (n.value === "" || Number.isNaN(x)) return; r.value = x; set(x); touch(); });
+    n.addEventListener("change", () => { n.value = r.value; });
+    return el("div", { class: "set" }, r, n, el("span", { class: "s m", text: unit }));
+  };
+  const input = t === "continuous" ? slide("m-" + f, fac.factor_name, it.move, pp ? -5 : -50, pp ? 5 : 50, pp ? 0.05 : 0.5, pp ? "pts" : "%", (x) => { it.move = x; })
+    : t === "event" ? [el("span", { class: "s m", text: "Chance it happens" }), slide("p-" + f, "Chance it happens", Math.round(it.prob * 100), 0, 100, 5, "%", (x) => { it.prob = x / 100; }),
+      el("span", { class: "s m", text: "Share landing in the quarter" }), slide("h-" + f, "Share landing in the quarter", Math.round(it.share * 100), 0, 100, 1, "%", (x) => { it.share = x / 100; })]
+    : el("select", { id: "q-" + f, "aria-label": fac.factor_name, onchange: (e) => { it.q = e.target.value; touch(); } }, QMOVES.map((q) => el("option", { value: q, text: cap(words(q)), selected: q === it.q })));
+  const view = t === "continuous" ? pctv(d.move).replace("%", pp ? " pts" : "%") : t === "event" ? Math.round(d.prob * 100) + "% likely" : words(d.q);
+  return el("div", { class: "col" }, el("div", { class: "row", style: "flex-wrap:nowrap" }, el("strong", { text: fac.factor_name }), el("button", { type: "button", class: "lnk", "aria-label": "Remove " + fac.factor_name, text: "Remove", onclick: () => { delete sc.items[f]; save(); draw(); } })),
+    input, el("span", { class: "s m", text: [fac.rise_means ? "A rise means: " + fac.rise_means : null, who.length ? `Current forecast: ${view}` : "No company studied yet"].filter(Boolean).join(". ") }));
+}
+function touch() { save(); drawResults(); }
+function drawResults() {
+  const box = $("res"); if (!box) return;
+  const rows = results(), up = rows.filter((r) => lean(r) > 0), dn = rows.filter((r) => lean(r) < 0), g = up[0], l = dn.slice().sort((a, b) => (a.eb ?? 0) - (b.eb ?? 0))[0];
+  const max = Math.max(1, ...rows.flatMap((r) => [r.eb, r.lo, r.hi].map((v) => Math.abs(v ?? 0)))), pos = (v) => 50 + v / max * 48;
+  $("head").textContent = !picked().length ? "Choose a factor to begin" : g && l ? `${coName(g.c)} gains and ${coName(l.c)} loses` : g ? `${coName(g.c)} gains most` : l ? `${coName(l.c)} loses most` : rows.length ? "No clear winner or loser" : "No company studied for this yet";
+  fill(box, ...rows.map((r) => { const b = r.b, num = r.n > 0 && r.eb != null, c = lean(r) > 0 ? "var(--teal)" : lean(r) < 0 ? "var(--loss)" : "var(--mut)", rng = num && r.lo != null && r.hi != null;
+    return el("article", { class: "co" },
+      el("div", {}, el("h3", {}, el("button", { type: "button", class: "inl", text: coName(r.c), onclick: () => { ui.co = r.c; ui.f = r.chosen[0].factor_id; go("companies"); } })), el("div", { class: "s m", text: `${lastQ[r.c]} model` })),
+      el("div", { class: "col" }, num ? el("div", { class: "track", role: "img", "aria-label": `${coName(r.c)} ${pctv(r.eb)}` },
+          rng ? el("i", { style: `left:${pos(r.lo)}%;width:${pos(r.hi) - pos(r.lo)}%;background:${r.eb >= 0 ? "var(--up2)" : "var(--dn2)"}` }) : null,
+          el("i", { class: "v", style: `left:${Math.min(50, pos(r.eb))}%;width:${Math.abs(pos(r.eb) - 50)}%;background:${c}` })) : null,
+        el("div", { class: "s m", text: num ? [`Revenue ${pctv(r.rev)}`, `earnings ${r.pat != null ? crore(r.pat) : "not recorded"}`, b.lender ? `extra loan losses ${r.loss != null ? crore(r.loss) : "not recorded"}` : null].filter(Boolean).join(" · ") : "Direction only: no number for these factors" }),
+        r.ratings.map(([s, q]) => el("div", { class: "s " + (QUAL[q] > 0 ? "up" : QUAL[q] < 0 ? "dn" : "m"), text: `${fName(s.factor_id)}: ${words(q) || "not rated"}` })),
+        r.low ? el("div", { class: "s m", text: "Includes a low-confidence estimate" }) : null, r.notes.map((n) => el("div", { class: "s m", text: n }))),
+      el("div", {}, num ? [el("div", { class: "big n", style: `color:${c}`, text: pctv(r.eb) }), el("div", { class: "s m", text: rng ? `${pctv(r.lo)} to ${pctv(r.hi)}` : "Range not recorded" }), el("div", { class: "s m", text: cap(profit(b)) })]
+        : el("div", { class: "big", style: `color:${c};font-size:26px`, text: lean(r) > 0 ? "Positive" : lean(r) < 0 ? "Negative" : "Neutral" }))); }));
+  const gaps = picked().filter((f) => factors[f].factor_category !== "company_specific").map((f) => [f, allCos.filter((c) => !model[c].some((s) => s.factor_id === f) && !coverage[[c, f, lastQ[c]].join("|")])]).filter(([, n]) => n.length);
+  fill($("gaps"), gaps.length ? el("div", { class: "rule col" }, el("strong", { text: "Not studied is not the same as no impact" }), gaps.map(([f, n]) => el("div", { class: "s", text: `${fName(f)}: not studied for ${list(n.map(coName))}.` }))) : null);
+}
+function scenarioView() {
+  return [el("section", {}, el("div", { class: "side" },
+      el("div", { class: "row" }, el("h2", { text: "What moves" }), picked().length ? el("button", { type: "button", class: "lnk", text: "Clear all", onclick: () => { sc.items = {}; save(); draw(); } }) : null),
+      picked().map(control), picked().length ? null : el("p", { text: "Nothing chosen yet." }), el("a", { class: "btn on", href: "#library", style: "align-self:flex-start", text: "Add a factor" })),
+    el("div", { class: "body" }, el("div", { class: "col" }, el("h1", { id: "head" }), el("p", { class: "m", text: "Change in one quarter's operating profit, as a share of an average quarter last year. The pale band is the likely range, where one is recorded." })),
+      el("div", { id: "res", "aria-live": "polite" }), el("div", { id: "gaps" }),
+      el("p", { class: "s m", text: "Effects are straight-line, so treat very large moves with care. Policy themes give a direction, never a number." })))];
+}
+
+/* ---------- 2. sales desk ---------- */
+function noteFor(ids) {
+  const rows = results().filter((r) => ids.includes(r.c)).sort((a, b) => Math.abs(b.eb ?? 0) - Math.abs(a.eb ?? 0));
+  if (!rows.length) return "None of these companies is affected by the factors in this scenario, or they have not been studied for them.";
+  return `Scenario: ${picked().map((f) => moveText(f, sc.items[f])).join("; ")}.\n\n` + rows.map((r) => {
+    const num = r.eb != null && r.n > 0, by = r.chosen.filter((s) => s.factor_type !== "qualitative").map((s) => fName(s.factor_id));
+    return `${coName(r.c)}: ` + [num ? `we estimate a ${pctv(r.eb)} change in one quarter's ${profit(r.b)}${r.lo != null && r.hi != null ? `, within ${pctv(r.lo)} to ${pctv(r.hi)}` : ""}. Driven by ${list(by)}.` : null,
+      ...r.ratings.filter(([, q]) => QUAL[q]).map(([s, q]) => `${fName(s.factor_id)} is ${words(q)}. That is a direction, not a number.`), r.low ? "Part of this is a low-confidence estimate." : null].filter(Boolean).join(" "); }).join("\n\n") + "\n\nAsk: how much of this is already in your numbers?";
+}
+function salesView() {
+  const rows = results(), dn = rows.filter((r) => lean(r) < 0).sort((a, b) => (a.eb ?? 0) - (b.eb ?? 0)), up = rows.filter((r) => lean(r) > 0), first = dn[0] || up[0];
+  if (!ui.who || (ui.who[0] === "c" && !ui.desk[+ui.who.slice(2)]) || (ui.who[0] === "e" && !rows.some((r) => r.c === ui.who.slice(2)))) ui.who = first ? "e:" + first.c : null;
+  const who = ui.who, client = who?.[0] === "c" ? ui.desk[+who.slice(2)] : null, name = client ? client.name : who ? coName(who.slice(2)) + " holders" : "";
+  const key = who + JSON.stringify(sc.items) + (client ? client.holds.join() : ""), text = who ? ui.notes[key] ?? noteFor(client ? client.holds : [who.slice(2)]) : "";
+  const card = (r) => el("div", { style: `background:var(--soft);padding:16px 20px;border-radius:4px`, class: "col" }, el("div", { class: "row" }, el("strong", { text: coName(r.c), style: "font-size:18px" }), el("span", { class: "big n " + (lean(r) > 0 ? "up" : "dn"), style: "font-size:26px", text: r.eb != null && r.n > 0 && Math.abs(r.eb) >= 0.05 ? pctv(r.eb) : lean(r) > 0 ? "Positive" : "Negative" })),
+    el("button", { type: "button", class: "btn", style: "align-self:flex-start", "aria-pressed": String(!!(who === "e:" + r.c)), text: "Call note", onclick: () => { ui.who = "e:" + r.c; draw(); } }));
+  const keep = () => store.set("desk", ui.desk);
+  const form = el("form", { class: "rule col", onsubmit: (e) => { e.preventDefault(); const n = $("cn").value.trim(), h = allCos.filter((c) => $("h-" + c).checked); if (!n || !h.length) { $("cm").textContent = "Give a name and tick at least one company."; return; } ui.desk.push({ name: n, holds: h, done: false }); keep(); ui.who = "c:" + (ui.desk.length - 1); draw(); } },
+    el("label", { for: "cn", style: "font-weight:600", text: "Add a client" }), el("input", { id: "cn", maxlength: 60, autocomplete: "off", placeholder: "Client name" }),
+    el("div", { class: "row", style: "justify-content:flex-start" }, allCos.map((c) => el("label", { class: "lab" }, el("input", { type: "checkbox", id: "h-" + c }), coName(c)))),
+    el("button", { class: "btn", style: "align-self:flex-start", text: "Add client" }), el("span", { class: "s m", id: "cm", role: "status", text: "Client names stay in this browser only. They are never sent to the repo." }));
+  return [el("section", {}, el("div", { class: "body" },
+      el("div", { class: "col" }, el("div", { class: "row", style: "justify-content:flex-start" }, el("span", { class: "m", text: picked().map((f) => moveText(f, sc.items[f])).join(" · ") || "No scenario set" }), el("a", { href: "#scenario", text: "Change scenario" })),
+        el("h1", { text: dn[0] ? `Call ${coName(dn[0].c)} holders first` : up[0] ? `Good news for ${coName(up[0].c)} holders` : "Set a scenario to see who to call" })),
+      dn.length ? el("div", { class: "col" }, el("h2", { text: "Likely to lose" }), el("div", { style: "display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))" }, dn.map(card))) : null,
+      up.length ? el("div", { class: "col" }, el("h2", { text: "Likely to gain" }), el("div", { style: "display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))" }, up.map(card))) : null,
+      el("div", { class: "col" }, el("div", { class: "row" }, el("h2", { text: "Clients to call" }), ui.desk.length ? el("span", { class: "m", text: `${ui.desk.filter((x) => x.done).length} of ${ui.desk.length} called` }) : null),
+        ui.desk.map((x, i) => el("div", { class: "row", style: "border-top:1px solid var(--line);padding:12px 0" }, el("div", {}, el("strong", { text: x.name }), el("div", { class: "s m", text: "Holds " + list(x.holds.map(coName)) })),
+          el("div", { class: "row" }, el("button", { type: "button", class: "btn", "aria-pressed": String(!!(who === "c:" + i)), text: "Call note", onclick: () => { ui.who = "c:" + i; draw(); } }), el("button", { type: "button", class: "btn", "aria-pressed": String(!!(x.done)), text: x.done ? "Called" : "Mark called", onclick: () => { x.done = !x.done; keep(); draw(); } }), el("button", { type: "button", class: "lnk", "aria-label": "Remove " + x.name, text: "Remove", onclick: () => { ui.desk.splice(i, 1); keep(); ui.who = null; draw(); } })))),
+        form)),
+    el("div", { class: "side" }, who ? el("div", { class: "col" }, el("label", { for: "note", style: "font-size:18px;font-weight:600", text: "Call note for " + name }), el("textarea", { id: "note", oninput: (e) => { ui.notes[key] = e.target.value; } }, text), el("p", { class: "s m", text: "Drafted from signed-off figures. Check it before you call." })) : el("p", { text: "Call notes appear here." }),
+      dn[0] && up[0] ? el("div", { class: "rule col" }, el("strong", { text: "Relative idea to discuss" }), el("p", { text: `${coName(up[0].c)} against ${coName(dn[0].c)}: opposite reactions to this scenario. Check liquidity and what is already in the price.` })) : null,
+      el("div", { class: "rule col" }, el("strong", { text: "Before sharing with clients" }), el("p", { text: "Confirm with compliance that these estimates may leave research." }))))];
+}
+
+/* ---------- 3. companies ---------- */
+function companyView() {
+  const c = ui.co, rows = model[c], b = bases[c + "|" + lastQ[c]] || {}, num = rows.filter((s) => s.factor_type === "continuous").sort((x, y) => Math.abs(y.ebitda_elasticity) - Math.abs(x.ebitda_elasticity)), ev = rows.filter((s) => s.factor_type === "event"), ql = rows.filter((s) => s.factor_type === "qualitative");
+  if (!rows.some((s) => s.factor_id === ui.f)) ui.f = (num[0] || rows[0])?.factor_id;
+  const s = rows.find((x) => x.factor_id === ui.f), top = num.find((x) => x.included_in_aggregate !== false), agg = D.aggregates.find((a) => a.entity_id === c && a.fiscal_quarter_label === lastQ[c]);
+  const nm = (x) => el("th", { scope: "row" }, el("button", { type: "button", class: "inl", text: fName(x.factor_id), onclick: () => { ui.f = x.factor_id; draw(); } }));
+  const tr = (x, ...t) => el("tr", { "aria-selected": String(x.factor_id === ui.f) }, nm(x), ...t), th = (h, r) => el("th", { scope: "col", class: r ? "r" : null, text: h }), table = (h, body) => el("div", { class: "scroll" }, el("table", { style: "min-width:540px" }, el("thead", {}, el("tr", {}, h)), el("tbody", {}, body)));
+  const acts = D.actuals.filter((a) => a.entity_id === c && a.realised_ebitda_impact_pct != null && a.predicted_ebitda_impact_pct != null), aq = acts.map((a) => a.fiscal_quarter_label).sort((x, y) => qkey(y) - qkey(x))[0];
+  return [el("section", {}, el("div", { class: "body" },
+      el("div", { class: "row" }, el("label", { class: "lab", style: "align-items:center" }, "Company", el("select", { id: "co", onchange: (e) => { ui.co = e.target.value; ui.f = null; draw(); } }, allCos.map((x) => el("option", { value: x, text: coName(x), selected: x === c })))), el("span", { class: "tag", text: `${lastQ[c]}, signed off` })),
+      el("div", { class: "col" }, el("h1", { text: `What moves ${coName(c)}` }),
+        el("p", { class: "m", text: [top ? `The strongest lever is ${fName(top.factor_id)}: a rise of 1${isPP(top.factor_id) ? " point" : "%"} changes ${profit(b)} by about ${pctv(top.ebitda_elasticity, 2)}.` : null, agg ? `The current forecast for ${lastQ[c]} is ${pctv(agg.net_ebitda_impact_pct)}.` : null].filter(Boolean).join(" ") })),
+      num.length ? el("div", {}, el("h2", { text: `Change in ${profit(b)} for each rise of 1% (or 1 point)` }), table([th("Factor"), th("Effect", 1), th("Likely range", 1), th("Confidence", 1)], num.map((x) => tr(x, el("td", { class: "r n " + (x.ebitda_elasticity > 0 ? "up" : x.ebitda_elasticity < 0 ? "dn" : ""), text: pctv(x.ebitda_elasticity, 2) }), el("td", { class: "r n", text: x.ebitda_elasticity_low != null ? `${pctv(x.ebitda_elasticity_low, 2)} to ${pctv(x.ebitda_elasticity_high, 2)}` : "Not recorded" }), el("td", { class: "r n", text: x.confidence_score != null ? Math.round(x.confidence_score * 100) + "%" : "–" }))))) : null,
+      ev.length ? el("div", {}, el("h2", { text: "One-off events" }), table([th("Event"), th("Chance", 1), th("Effect this quarter", 1)], ev.map((x) => tr(x, el("td", { class: "r n", text: x.applied_probability != null ? Math.round(x.applied_probability * 100) + "%" : "–" }), el("td", { class: "r n", text: pctv(x.computed_ebitda_impact_pct) }))))) : null,
+      ql.length ? el("div", {}, el("h2", { text: "Policy, demand and competition" }), table([th("Theme"), th("If it rises"), th("Strength", 1)], ql.map((x) => tr(x, el("td", { class: x.impact_direction === "positive" ? "up" : x.impact_direction === "negative" ? "dn" : "", text: { positive: "Helps", negative: "Hurts", neutral: "No clear effect" }[x.impact_direction] || "Not rated" }), el("td", { class: "r", text: cap(words(x.exposure_strength)) || "Not rated" }))))) : null,
+      acts.length ? el("div", {}, el("h2", { text: `Forecast against actual, ${aq}` }), table([th("Factor"), th("Forecast", 1), th("Actual", 1)], acts.filter((a) => a.fiscal_quarter_label === aq).map((a) => el("tr", {}, el("th", { scope: "row", text: fName(a.factor_id) }), el("td", { class: "r n", text: pctv(a.predicted_ebitda_impact_pct) }), el("td", { class: "r n", text: pctv(a.realised_ebitda_impact_pct) }))))) : null),
+    s ? el("div", { class: "side" }, el("h2", { text: "Behind " + fName(s.factor_id) }), s.calculation ? el("p", { class: "pre", text: s.calculation }) : null,
+      s.inputs?.length ? el("ul", { class: "p" }, s.inputs.map((i) => el("li", { class: "col" }, el("div", { class: "row" }, el("strong", { text: cap(words(i.name)) }), el("strong", { class: "n", text: i.value + (i.low != null ? ` (${i.low} to ${i.high})` : "") })), el("div", { class: "s m" }, el("span", { class: "tag" + (i.status === "assumed" ? " w" : ""), text: cap(i.status) }), " " + (i.status === "assumed" ? i.reason || "" : [sources[i.document_id]?.source_name || i.document_id, i.locator].filter(Boolean).join(", ")))))) : null,
+      s.rationale ? el("div", { class: "rule col" }, el("strong", { text: "Why" }), el("p", { class: "pre", text: s.rationale })) : null,
+      s.previous_value_note ? el("div", { class: "rule col" }, el("strong", { text: "What changed" }), el("p", { class: "pre", text: s.previous_value_note })) : null,
+      el("div", { class: "rule col" }, el("strong", { text: "Sources" }), (s.evidence_document_ids || []).map((d) => el("div", { class: "s", text: sources[d]?.source_name || d })), s.evidence_locator ? el("div", { class: "s m", text: s.evidence_locator }) : null),
+      el("button", { type: "button", class: "btn on", style: "align-self:flex-start", text: sc.items[s.factor_id] ? "In your scenario" : "Test in a scenario", onclick: () => { sc.items[s.factor_id] ||= defaults(s.factor_id); save(); go("scenario"); } })) : null)];
+}
+
+/* ---------- 4. review ---------- */
+function reviewView() {
+  const c = ui.co, rows = model[c], assumed = rows.flatMap((s) => (s.inputs || []).filter((i) => i.status === "assumed").map((i) => [s, i])), low = rows.filter((s) => (s.confidence_score ?? 1) < 0.5), changed = rows.filter((s) => ["reweighted", "new"].includes(s.change_classification)),
+    noRange = rows.filter((s) => s.factor_type === "continuous" && s.ebitda_elasticity_low == null && s.ebitda_elasticity), prop = D.factors.filter((f) => f.status === "proposed"), flags = D.actuals.filter((a) => a.entity_id === c && a.recalibration_flag);
+  const open = (s) => { ui.f = s.factor_id; go("companies"); }, block = (h, none, items) => el("div", { class: "rule col" }, el("h2", { text: `${h} (${items.length})` }), items.length ? items : el("p", { class: "m", text: none }));
+  const item = (s, note) => el("div", { class: "col", style: "gap:2px;padding:6px 0" }, el("button", { type: "button", class: "inl", text: fName(s.factor_id), onclick: () => open(s) }), el("div", { class: "s m", text: note }));
+  return [el("section", {}, el("div", { class: "body" },
+      el("label", { class: "lab", style: "align-items:center" }, "Company", el("select", { id: "co", onchange: (e) => { ui.co = e.target.value; ui.f = null; draw(); } }, allCos.map((x) => el("option", { value: x, text: coName(x), selected: x === c })))),
+      el("div", { class: "col" }, el("h1", { text: `What to challenge in ${coName(c)}` }), el("p", { class: "m", text: `${lastQ[c]} is signed off. Corrections go in the next quarter.` })),
+      block("Assumed inputs", noRange.length || !rows.some((s) => s.inputs?.length) ? "Inputs are not tagged in this model yet." : "Every input is sourced.", assumed.map(([s, i]) => item(s, `${cap(words(i.name))}: ${i.value}${i.low != null ? `, range ${i.low} to ${i.high}` : ""}. ${i.reason || ""}`))),
+      block("Low confidence", "Nothing is below 50%.", low.map((s) => item(s, `${Math.round(s.confidence_score * 100)}% confidence`))),
+      block("Missed last time", "No factor was flagged for recalibration.", flags.map((a) => el("div", { class: "col", style: "gap:2px" }, el("strong", { text: `${fName(a.factor_id)}, ${a.fiscal_quarter_label}` }), el("div", { class: "s m", text: a.error_note || "" })))),
+      block("New or reweighted this quarter", "Nothing changed.", changed.map((s) => item(s, s.previous_value_note || cap(s.change_classification))))),
+    el("div", { class: "side" }, el("div", { class: "col" }, el("h2", { text: "Approve on GitHub" }), el("p", { text: "A company's quarter is approved by merging its pull request. That records who approved it and when." }), el("a", { class: "btn on", style: "align-self:flex-start", href: REPO + "/pulls", text: "Open pull requests" })),
+      el("div", { class: "rule col" }, el("h2", { text: `Factors waiting for approval (${prop.length})` }), prop.length ? prop.map((f) => el("div", { class: "col", style: "gap:2px" }, el("strong", { text: f.factor_name }), el("div", { class: "s m", text: "Used by " + (list(usedBy(f.id).map(coName)) || "no company yet") }))) : el("p", { text: "None." })),
+      noRange.length ? el("div", { class: "rule col" }, el("h2", { text: "Ranges missing" }), el("p", { text: `${noRange.length} of ${rows.filter((s) => s.factor_type === "continuous").length} numeric factors have no likely range yet.` })) : null))];
+}
+
+/* ---------- 5. library ---------- */
+function drawLib() {
+  const q = ui.q.trim().toLowerCase(), rows = D.factors.filter((f) => !["rejected", "retired"].includes(f.status) && (!ui.kind || (f.factor_type === "qualitative") === (ui.kind === "d")) && (!ui.cat || f.factor_category === ui.cat) && [f.factor_name, f.description, f.rise_means, ...(f.aliases || [])].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => usedBy(b.id).length - usedBy(a.id).length || a.factor_name.localeCompare(b.factor_name));
+  $("run").textContent = picked().length ? `Run with ${picked().length} factor${picked().length > 1 ? "s" : ""}` : "Go to scenario";
+  fill($("lib"), ...rows.map((f) => { const u = usedBy(f.id);
+    return el("tr", {}, el("th", { scope: "row" }, el("label", { class: "lab" }, el("input", { type: "checkbox", id: "k-" + f.id, checked: !!sc.items[f.id], onchange: (e) => { if (e.target.checked) sc.items[f.id] = defaults(f.id); else delete sc.items[f.id]; save(); $("run").textContent = picked().length ? `Run with ${picked().length} factor${picked().length > 1 ? "s" : ""}` : "Go to scenario"; } }), el("span", { text: f.factor_name }))),
+      el("td", { class: "s", text: f.rise_means ? cap(f.rise_means) : f.description || "" }), el("td", { text: f.factor_type === "qualitative" ? "Direction" : "Number" }), el("td", { class: u.length ? "" : "m", text: u.length ? u.map(coName).join(", ") : "None studied yet" }), el("td", {}, el("span", { class: "tag" + (f.status === "active" ? "" : " w"), text: f.status === "active" ? "Approved" : cap(f.status) }))); }));
+  $("nolib").hidden = rows.length > 0;
+}
+function libraryView() {
+  const cats = [...new Set(D.factors.map((f) => f.factor_category))].filter(Boolean).sort();
+  return [el("section", {}, el("div", { class: "body" }, el("div", { class: "row" }, el("div", {}, el("h1", { text: "Choose what moves" }), el("p", { class: "m", text: "Each factor means the same thing for every company." })), el("a", { class: "btn on", href: "#scenario", id: "run" })),
+    el("div", { class: "row", style: "justify-content:flex-start" }, el("input", { type: "search", id: "q", placeholder: "Rates, rupee, medicine", "aria-label": "Search factors", value: ui.q, style: "flex:1 1 220px;max-width:360px", oninput: (e) => { ui.q = e.target.value; drawLib(); } }),
+      el("select", { id: "cat", "aria-label": "Category", onchange: (e) => { ui.cat = e.target.value; drawLib(); } }, el("option", { value: "", text: "All categories" }), cats.map((k) => el("option", { value: k, text: cap(words(k)), selected: k === ui.cat }))),
+      [["", "All"], ["n", "Number"], ["d", "Direction"]].map(([k, t]) => el("button", { type: "button", class: "btn", "aria-pressed": String(!!(ui.kind === k)), text: t, onclick: () => { ui.kind = k; draw(); } }))),
+    el("div", { class: "scroll" }, el("table", { style: "min-width:860px" }, el("thead", {}, el("tr", {}, ["Factor", "A rise means", "Result shown as", "Companies studied", "Status"].map((h) => el("th", { scope: "col", text: h })))), el("tbody", { id: "lib" }))),
+    el("p", { id: "nolib", hidden: true, text: "No factor matches. Try another word or category." })))];
+}
+
+/* ---------- wiring ---------- */
+const DRAW = { scenario: scenarioView, sales: salesView, companies: companyView, review: reviewView, library: libraryView };
+function draw() {
+  const v = DRAW[location.hash.slice(1)] ? location.hash.slice(1) : "scenario";
+  fill($("nav"), ...VIEWS.map(([k, t]) => el("a", { href: "#" + k, "aria-current": k === v ? "page" : null, text: t })));
+  fill($("main"), ...DRAW[v]());
+  if (v === "scenario") drawResults(); if (v === "library") drawLib();
+}
+const clean = (raw) => Object.fromEntries(Object.entries(raw || {}).map(([f, x]) => [f, valid(f, x)]).filter(([, x]) => x));
+const START = { india_equity_market_level: { move: -10 }, inr_per_usd: { move: 3 }, rbi_repo_rate: { move: 0.5 }, west_asia_conflict: { q: "rise" } };
+const kept = store.get("items", null); sc.items = clean(kept || START);
+const desk = store.get("desk", []); ui.desk = Array.isArray(desk) ? desk.filter((x) => x && typeof x.name === "string" && Array.isArray(x.holds)).map((x) => ({ name: x.name, holds: x.holds.filter((h) => allCos.includes(h)), done: !!x.done })) : [];
+$("foot").textContent = `${allCos.length} companies, ${D.factors.length} factors.${D.commit ? " Data from commit " + String(D.commit).slice(0, 7) + "." : ""} For research use. Not investment advice.`;
+window.addEventListener("hashchange", () => { draw(); scrollTo(0, 0); });
+window.__scenario = { sc, effect, outlookOf, company, model };   // used by tests/test_dashboard.py
+draw();
+})();
+</script>

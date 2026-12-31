@@ -92,12 +92,14 @@ def main():
             print(res.stdout, res.stderr)
             return 1
         data = root / "build/dashboard_data.json"
-        bad += check(browser.new_page(), dashboard.render(data, root / "d.html"),
-                     json.loads(data.read_text())["aggregates"], "synthetic")
+        for fn, page in ((dashboard.render, "Console"), (dashboard.render_app, "app")):
+            bad += check(browser.new_page(), fn(data, root / "d.html"),
+                         json.loads(data.read_text())["aggregates"], f"{page}, synthetic")
         real = REPO / "build/dashboard_data.json"
         if real.exists():
-            bad += check(browser.new_page(), dashboard.render(real, root / "r.html"),
-                         json.loads(real.read_text())["aggregates"], "repo data")
+            for fn, page in ((dashboard.render, "Console"), (dashboard.render_app, "app")):
+                bad += check(browser.new_page(), fn(real, root / "r.html"),
+                             json.loads(real.read_text())["aggregates"], f"{page}, repo data")
         browser.close()
     for b in bad:
         print("DIFF", b)

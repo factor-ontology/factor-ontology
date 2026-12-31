@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Render the dashboard page from build/dashboard_data.json.
+"""Render the dashboard pages from build/dashboard_data.json.
 
-  python3 tools/build.py && python3 tools/dashboard.py      -> build/dashboard.html
+  python3 tools/build.py && python3 tools/dashboard.py      -> build/dashboard.html and build/app.html
+
+dashboard.html is the Factor Impact Console. app.html is the five-screen scenario app; it reuses the
+Console's data and engine (the engine:a and engine:b blocks in template.html), so the two always agree.
 
 The page is self-contained (data embedded) and is published as a private claude.ai artifact.
 Its URL lives in dashboard/artifact.json so every chat republishes to the same link (docs/workflow.md).
@@ -9,6 +12,7 @@ Its URL lives in dashboard/artifact.json so every chat republishes to the same l
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,12 +20,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import DATA_ROOT, ROOT  # noqa: E402
 
 TEMPLATE = ROOT / "dashboard" / "template.html"
+APP = ROOT / "dashboard" / "app.html"
 PLACEHOLDER = "/*__DASHBOARD_DATA__*/null"
+ENGINE = "/*__ENGINE__*/"
 HEAD = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Factor Impact Console</title>
 <meta name="claude:search" content="Equity research dashboard for a universe of NSE-listed companies. Pick factors from a library, set how far each moves, and see the effect on revenue, operating profit, earnings and, for lenders, NPA. Also a heatmap of the approved forecast, with waterfall, calculation, evidence and actuals for each company.">
+<style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+"""
+APP_HEAD = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factor scenarios</title>
+<meta name="claude:search" content="Scenario app for a universe of NSE-listed companies, in five screens: set how far factors move and see who gains or loses, a sales desk with call notes, company detail with the working behind each number, a review list of what to challenge, and a searchable factor library. Also known as a stress test or what-if tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
 """
 
@@ -79,6 +93,26 @@ def slim(payload: dict) -> dict:
     return out
 
 
+def engine() -> str:
+    """The Console's helpers and scenario arithmetic, cut out of its template."""
+    parts = re.findall(r"/\* engine:([ab]):start.*?\*/\n(.*?)/\* engine:\1:end \*/", TEMPLATE.read_text(), re.S)
+    if [p[0] for p in parts] != ["a", "b"]:
+        raise SystemExit(f"{TEMPLATE} must hold one engine:a block, then one engine:b block")
+    return "\n".join(p[1] for p in parts)
+
+
+def render_app(data_path: Path, out_path: Path) -> Path:
+    data = json.dumps(slim(json.loads(data_path.read_text())), ensure_ascii=False, separators=(",", ":"))
+    data = data.replace("</", "<\\/").replace("<!--", "<\\!--")
+    html = APP.read_text()
+    for mark in (PLACEHOLDER, ENGINE):
+        if html.count(mark) != 1:
+            raise SystemExit(f"{APP} must hold {mark} once")
+    html = html.replace(ENGINE, engine()).replace(PLACEHOLDER, data)
+    out_path.write_text(APP_HEAD + html + "\n</body></html>\n")
+    return out_path
+
+
 def render(data_path: Path, out_path: Path) -> Path:
     payload = json.loads(data_path.read_text())
     data = json.dumps(slim(payload), ensure_ascii=False, separators=(",", ":"))
@@ -96,8 +130,9 @@ def main() -> int:
     if not src.exists():
         print("build/dashboard_data.json not found — run python3 tools/build.py first.")
         return 1
-    out = render(src, DATA_ROOT / "build" / "dashboard.html")
-    print(f"wrote {out.relative_to(DATA_ROOT)} ({out.stat().st_size / 1024:.0f} KB)")
+    for fn, name in ((render, "dashboard.html"), (render_app, "app.html")):
+        out = fn(src, DATA_ROOT / "build" / name)
+        print(f"wrote {out.relative_to(DATA_ROOT)} ({out.stat().st_size / 1024:.0f} KB)")
     return 0
 
 
