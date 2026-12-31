@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate all instance data (registry, companies, sources) against ontology v0.4.0 and factor-layer rules.
+"""Validate all instance data (registry, companies, sources) against the ontology catalog and factor-layer rules.
 
 Usage: python3 tools/validate_instances.py      (exit 1 on errors; warnings never fail)
 """
@@ -12,14 +12,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (ENUM_FIELDS, NODE_ENUM_OVERRIDES, QUARTER_RE, load_catalog, node_types,  # noqa: E402
-                    edge_types, parse_date, quarter_bounds, quarter_sort_key)
+                    edge_types, parse_date, quarter_bounds, quarter_sort_key, record_types)
 import impact  # noqa: E402
 import repo_data  # noqa: E402
 
+FACTOR_LAYER_TYPES = {"Factor", "FactorSensitivitySnapshot", "FactorOutlookSnapshot", "AggregateImpactSnapshot",
+                      "FactorActualSnapshot", "SourceDocument", "InvestmentUniverse"}
+COMPANY_OWNED_TYPES = {"OperationalFacility", "RevenueSegment"}
 META = {"node_type", "edge_type", "from_id", "to_id", "from_type", "to_type", "id"}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_\-]*$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 NULLABLE = {"to_date", "entity_id"}
+RANGE_FIELDS = [f"{m}_elasticity_{b}" for m in ("revenue", "ebitda") for b in ("low", "high")]
 
 
 class Report:
@@ -73,6 +77,73 @@ def check_quarter(d, rep, where, folder_quarter=None):
         rep.err(where, f"record is {label} but sits in folder {folder_quarter}")
 
 
+def is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def check_inputs(d, spec, statuses, doc_ids, rep, where):
+    """Optional `inputs`: every input to a numeric sensitivity is sourced (document + page) or assumed (reason + range)."""
+    if "inputs" not in d:
+        return
+    if not isinstance(d["inputs"], list) or not d["inputs"]:
+        rep.err(where, "inputs must be a non-empty list")
+        return
+    allowed = set(spec["required_properties"]) | set(spec["optional_properties"])
+    assumed = False
+    for n, i in enumerate(d["inputs"], 1):
+        if not isinstance(i, dict):
+            rep.err(where, f"input {n} must be an object with name, value and status")
+            continue
+        label = f"input {i.get('name') or n!r}"
+        if not i.get("name"):
+            rep.err(where, f"{label} needs a name")
+        if not is_num(i.get("value")):
+            rep.err(where, f"{label} needs a numeric value")
+        extra = set(i) - allowed
+        if extra:
+            rep.warn(where, f"{label} has properties not in ontology: {sorted(extra)}")
+        status = i.get("status")
+        if status not in statuses:
+            rep.err(where, f"{label} status must be one of {statuses}")
+        if status == "sourced":
+            for k in ("document_id", "locator"):
+                if not i.get(k):
+                    rep.err(where, f"{label} is sourced and needs {k}")
+        if status == "assumed":
+            assumed = True
+            if not i.get("reason"):
+                rep.err(where, f"{label} is assumed and needs a reason")
+            if not (is_num(i.get("low")) and is_num(i.get("high"))):
+                rep.err(where, f"{label} is assumed and needs numeric low and high")
+        if is_num(i.get("low")) and is_num(i.get("high")) and is_num(i.get("value")) \
+                and not i["low"] <= i["value"] <= i["high"]:
+            rep.err(where, f"{label} value must lie between low and high")
+        if i.get("document_id") and i["document_id"] not in doc_ids:
+            rep.err(where, f"{label} document {i['document_id']!r} not in sources/sources.jsonl")
+    if assumed and d.get("factor_type") == "continuous" and not any(k in d for k in RANGE_FIELDS):
+        rep.warn(where, "has assumed inputs but no low/high elasticities")
+
+
+def check_elasticity_range(d, rep, where):
+    """Optional low/high elasticities: a pair, continuous factors only, with the central value inside."""
+    present = [k for k in RANGE_FIELDS if k in d]
+    if not present:
+        return
+    if d.get("factor_type") != "continuous":
+        rep.err(where, f"elasticity ranges are only for continuous factors: {present}")
+        return
+    for m in ("revenue_elasticity", "ebitda_elasticity"):
+        lo, hi, mid = d.get(f"{m}_low"), d.get(f"{m}_high"), d.get(m)
+        if f"{m}_low" not in d and f"{m}_high" not in d:
+            continue
+        if not (is_num(lo) and is_num(hi)):
+            rep.err(where, f"{m}_low and {m}_high must both be numbers")
+        elif is_num(mid) and not lo <= mid <= hi:
+            rep.err(where, f"{m} {mid} must lie between {m}_low {lo} and {m}_high {hi} (low is the lower number)")
+        elif lo < 0 < hi:
+            rep.warn(where, f"{m} range {lo} to {hi} crosses zero: the direction is uncertain")
+
+
 def ancestors(fid, parents):
     seen = []
     while fid in parents and parents[fid] and parents[fid] not in seen:
@@ -87,6 +158,7 @@ def validate(data: repo_data.RepoData) -> Report:
         rep.err("load", e)
     cat = load_catalog()
     nts, ets, enums = node_types(cat), edge_types(cat), cat["enumerations"]
+    rts = record_types(cat)
 
     # ---- generic node checks + id index
     ids: dict[str, tuple[str, str]] = {}
@@ -105,6 +177,23 @@ def validate(data: repo_data.RepoData) -> Report:
         check_quarter(d, rep, w, r.folder_quarter if nt != "SourceDocument" else None)
         if r.folder_entity and d.get("entity_id") not in (None, r.folder_entity) and nt != "CorporateEntity":
             rep.err(w, f"entity_id {d.get('entity_id')!r} does not match company folder {r.folder_entity!r}")
+
+    # ---- file placement (where each kind of node lives)
+    for r in data.nodes:
+        nt, f = r.data.get("node_type"), r.file
+        if nt not in nts:
+            continue
+        if f == "registry/entities.jsonl" and nt != "CorporateEntity":
+            # a warning, not an error, so branches started before ecosystem.jsonl existed still build
+            rep.warn(r.where, f"registry/entities.jsonl holds external companies only; put {nt} in "
+                              "registry/ecosystem.jsonl (shared) or companies/<entity_id>/nodes.jsonl (company-owned)")
+        if f == "registry/ecosystem.jsonl" or f.endswith("/nodes.jsonl"):
+            if nt == "CorporateEntity":
+                rep.err(r.where, "companies go in registry/entities.jsonl (external) or companies/<id>/entity.json")
+            elif nt in FACTOR_LAYER_TYPES or nt == "CorporateFinancialProfileSnapshot":
+                rep.err(r.where, f"{nt} does not belong in an ecosystem node file")
+            elif f == "registry/ecosystem.jsonl" and nt in COMPANY_OWNED_TYPES:
+                rep.warn(r.where, f"{nt} is usually owned by one company; consider companies/<owner>/nodes.jsonl")
 
     # ---- factors
     factors = {}
@@ -143,6 +232,26 @@ def validate(data: repo_data.RepoData) -> Report:
             rep.err(w, "CorporateEntity id must equal entity_id")
         if r.folder_entity and d.get("entity_id") != r.folder_entity:
             rep.err(w, f"entity.json entity_id must equal folder name {r.folder_entity!r}")
+
+    # ---- financial base: one annual record per year, plus restatements that start in different quarters
+    bases = {}
+    for r in data.of("CorporateFinancialProfileSnapshot"):
+        d, w = r.data, r.where
+        eff = d.get("effective_from_quarter")
+        if d.get("snapshot_frequency") != "annual":
+            if "effective_from_quarter" in d:
+                rep.err(w, "effective_from_quarter is only for annual records")
+            continue
+        if "effective_from_quarter" in d and not (isinstance(eff, str) and QUARTER_RE.match(eff)):
+            rep.err(w, f"effective_from_quarter {eff!r} must look like FY27Q4")
+        key = (r.folder_entity, d.get("period_end_date"), eff)
+        if key in bases:
+            rep.err(w, f"second annual base for the same year (also at {bases[key]}): to restate it from a later "
+                       "quarter, set effective_from_quarter on the new record")
+        bases[key] = w
+    for (eid, end, eff), w in bases.items():
+        if eff and (eid, end, None) not in bases:
+            rep.warn(w, "restated base has no original record for that year; earlier quarters fall back to an older year")
 
     # ---- sources
     shas = Counter(r.data.get("sha256") for r in data.of("SourceDocument"))
@@ -192,6 +301,8 @@ def validate(data: repo_data.RepoData) -> Report:
         ft = d.get("factor_type")
         if f and f.get("factor_type") != ft:
             rep.err(w, f"factor_type {ft!r} differs from registry ({f.get('factor_type')!r})")
+        check_inputs(d, rts["sensitivity_input"], enums["input_status"], doc_ids, rep, w)
+        check_elasticity_range(d, rep, w)
         basis = d.get("impact_basis")
         num = lambda k: isinstance(d.get(k), (int, float))  # noqa: E731
         if ft == "continuous":
@@ -232,9 +343,36 @@ def validate(data: repo_data.RepoData) -> Report:
                            "company when the factor rises; for two-sided factors record the net direction)")
             if not d.get("exposure_strength"):
                 rep.err(w, "qualitative factor needs exposure_strength (low, medium, high or critical)")
-            numeric = [k for k in ("revenue_elasticity", "ebitda_elasticity", "event_magnitude") if k in d]
+            numeric = [k for k in ("revenue_elasticity", "ebitda_elasticity", "event_magnitude", "inputs") if k in d]
             if numeric:
                 rep.err(w, f"qualitative factor must not carry numeric fields {numeric}")
+
+    # ---- coverage: factors checked and ruled out (a sensitivity = linked; neither record = not studied)
+    cov_seen = {}
+    for r in data.coverage:
+        d, w = r.data, r.where
+        if d.get("record_type") != "factor_coverage":
+            rep.err(w, "coverage.jsonl holds record_type 'factor_coverage' only")
+            continue
+        check_generic({k: v for k, v in d.items() if k != "record_type"}, rts["factor_coverage"], enums, rep, w)
+        if not str(d.get("reason") or "").strip():
+            rep.err(w, "coverage record needs a reason")
+        q = d.get("fiscal_quarter_label")
+        check_quarter(d, rep, w, r.folder_quarter)
+        if d.get("entity_id") != r.folder_entity:
+            rep.err(w, f"entity_id {d.get('entity_id')!r} does not match company folder {r.folder_entity!r}")
+        check_factor_ref(d, w, q)
+        key = (d.get("entity_id"), d.get("factor_id"), q)
+        if key in cov_seen:
+            rep.err(w, f"duplicate coverage for {key} (also at {cov_seen[key]})")
+        cov_seen[key] = w
+        if d.get("id") in ids:
+            rep.err(w, f"duplicate id {d.get('id')!r} (also at {ids[d['id']][1]})")
+        elif d.get("id"):
+            ids[d["id"]] = ("factor_coverage", w)
+        if any(s.get("factor_id") == d.get("factor_id") and s.get("change_classification") != "retired"
+               for s in by_eq.get((d.get("entity_id"), q), [])):
+            rep.err(w, f"factor {d.get('factor_id')!r} is marked not_applicable but has a sensitivity this quarter")
 
     # overlap: a numeric factor and its numeric ancestor both included
     for (eid, q), recs in by_eq.items():

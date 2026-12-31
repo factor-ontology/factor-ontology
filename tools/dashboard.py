@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Render the dashboard page from build/dashboard_data.json.
+
+  python3 tools/build.py && python3 tools/dashboard.py      -> build/dashboard.html
+
+The page is self-contained (data embedded) and is published as a private claude.ai artifact.
+Its URL lives in dashboard/artifact.json so every chat republishes to the same link (docs/workflow.md).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import DATA_ROOT, ROOT  # noqa: E402
+
+TEMPLATE = ROOT / "dashboard" / "template.html"
+PLACEHOLDER = "/*__DASHBOARD_DATA__*/null"
+
+KEEP = {
+    "factors": ["id", "factor_name", "factor_category", "factor_type", "unit", "status", "description", "rise_means",
+                "aliases", "parent_factor_id"],
+    "entities": ["id", "legal_name", "short_name", "ticker", "exchange"],
+    "ecosystem_nodes": ["id", "node_type", "owner_entity_id"],
+    "universe": ["from_id", "universe_status", "position_weight_pct", "to_date"],
+    "financials": ["id", "entity_id", "snapshot_frequency", "period_end_date", "revenue", "ebitda", "fiscal_year",
+                   "profit_measure", "effective_from_quarter"],
+    "coverage": ["entity_id", "factor_id", "fiscal_quarter_label", "coverage_status", "reason"],
+    "sensitivities": ["id", "entity_id", "factor_id", "fiscal_quarter_label", "factor_type", "impact_basis",
+                      "change_classification", "review_status", "rationale", "calculation", "previous_value_note",
+                      "revenue_elasticity", "ebitda_elasticity", "event_magnitude", "event_ebitda_margin_pct",
+                      "execution_profile", "revenue_elasticity_low", "revenue_elasticity_high", "ebitda_elasticity_low",
+                      "ebitda_elasticity_high", "inputs", "impact_direction", "exposure_strength",
+                      "applied_qualitative_move", "computed_qualitative_impact", "include_in_aggregate", "evidence_document_ids",
+                      "evidence_locator", "confidence_score", "as_of_date", "computed_revenue_impact_pct",
+                      "computed_ebitda_impact_pct", "applied_expected_move_pct", "applied_probability",
+                      "applied_execution_fraction", "applied_outlook_id", "included_in_aggregate",
+                      "computation_notes"],
+    "outlooks": ["id", "entity_id", "factor_id", "fiscal_quarter_label", "outlook_source", "expected_move_pct",
+                 "probability", "rationale", "confidence_score"],
+    "aggregates": ["id", "entity_id", "fiscal_quarter_label", "net_revenue_impact_pct", "net_ebitda_impact_pct",
+                   "qualitative_tally", "qualitative_net_label", "base_quarterly_revenue_inr_cr",
+                   "base_quarterly_ebitda_inr_cr", "confidence_score", "warnings"],
+    "actuals": ["id", "entity_id", "factor_id", "fiscal_quarter_label", "actual_move_pct",
+                "predicted_ebitda_impact_pct", "realised_ebitda_impact_pct", "actual_qualitative_move",
+                "predicted_qualitative_impact", "realised_qualitative_impact", "error_note", "recalibration_flag"],
+    "sources": ["id", "entity_id", "document_type", "document_date", "file_name", "fiscal_quarter_label",
+                "source_name", "pages"],
+    "graph_edges": ["edge_type", "from_type", "from_id", "to_type", "to_id", "relationship_strength",
+                    "percent_of_total_corporate_revenue", "volume_share", "abs_ebitda_elasticity",
+                    "ebitda_elasticity", "impact_sign", "computed_ebitda_impact_pct", "derived"],
+}
+
+
+def slim(payload: dict) -> dict:
+    out = {"generated_at": payload.get("generated_at"), "commit": payload.get("commit")}
+    for key, fields in KEEP.items():
+        rows = []
+        for r in payload.get(key, []):
+            row = {f: r[f] for f in fields if r.get(f) not in (None, "", [])}
+            if key == "ecosystem_nodes":
+                row["name"] = next((v for k, v in r.items() if k.endswith("_name") and k != "source_name"
+                                    and isinstance(v, str) and v), r.get("id"))
+            rows.append(row)
+        out[key] = rows
+    return out
+
+
+def render(data_path: Path, out_path: Path) -> Path:
+    payload = json.loads(data_path.read_text())
+    data = json.dumps(slim(payload), ensure_ascii=False, separators=(",", ":"))
+    data = data.replace("</", "<\\/").replace("<!--", "<\\!--")
+    html = TEMPLATE.read_text()
+    if PLACEHOLDER not in html:
+        raise SystemExit(f"{TEMPLATE} lacks the data placeholder {PLACEHOLDER}")
+    out_path.write_text(html.replace(PLACEHOLDER, data))
+    return out_path
+
+
+def main() -> int:
+    src = DATA_ROOT / "build" / "dashboard_data.json"
+    if not src.exists():
+        print("build/dashboard_data.json not found — run python3 tools/build.py first.")
+        return 1
+    out = render(src, DATA_ROOT / "build" / "dashboard.html")
+    print(f"wrote {out.relative_to(DATA_ROOT)} ({out.stat().st_size / 1024:.0f} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

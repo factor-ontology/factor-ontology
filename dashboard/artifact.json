@@ -1,0 +1,8 @@
+{
+  "url": "https://claude.ai/artifact/3FSeueKjPW8bwshsPybZyH",
+  "title": "Factor Impact Console",
+  "visibility": "private (owner only; share from the page's Share menu)",
+  "capabilities": {"sample": {}},
+  "source": "build/dashboard.html, rendered by tools/dashboard.py from dashboard/template.html",
+  "republish": "Pull main, python3 tools/build.py && python3 tools/dashboard.py, then publish build/dashboard.html with Artifact url = this url and capabilities {\"sample\": {}}"
+}

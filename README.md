@@ -2,25 +2,28 @@
 
 Forward-looking factor-impact graph for an NSE invested and watchlist universe. For each company and fiscal quarter it records which factors drive revenue and EBITDA, how strongly, what each factor is expected to do, and the net expected impact. History builds up one quarter at a time; after results, actuals are scored against predictions.
 
-Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with a factor-impact layer (v0.4.0: qualitative exposure separated from the quarterly reading).
+Built on the Investment Ecosystem Ontology (v0.2.0), extended to **v0.3.0** with a factor-impact layer (v0.4.0: qualitative exposure separated from the quarterly reading; v0.5.0: optional input tags, elasticity ranges, profit measure and coverage).
 
 ## Layout
 
 ```
-ontology/            ontology.json (catalog v0.4.0), ontology.schema.json, ontology.md (spec; factor layer = section 11)
+ontology/            ontology.json (catalog v0.5.1), ontology.schema.json, ontology.md (spec; factor layer = section 11)
 registry/
   factors.jsonl      master factor list, shared across companies (grows; never deleted, only retired)
-  entities.jsonl     external companies: customers, suppliers, competitors (any market, listed or private)
+  entities.jsonl     external companies only: customers, suppliers, competitors (any market, listed or private)
+  ecosystem.jsonl    shared non-company nodes: commodities, inputs, markets, customer segments, regimes, shocks
   universe.jsonl     universe node + IN_UNIVERSE edges (invested / watchlist / exited)
   outlook/FYxxQn.jsonl   shared factor outlooks per quarter (crude, INR, steel ...)
 companies/<entity_id>/
-  entity.json, edges.jsonl, financials.jsonl
-  quarters/FYxxQn/   factor_sensitivities.jsonl, factor_outlook.jsonl, aggregate_impact.json (generated), actuals.jsonl
+  entity.json, nodes.jsonl (company-owned plants, mines, segments), edges.jsonl, financials.jsonl
+  quarters/FYxxQn/   factor_sensitivities.jsonl, factor_outlook.jsonl, coverage.jsonl (factors ruled out), aggregate_impact.json (generated), actuals.jsonl
 sources/sources.jsonl  every processed document, fingerprinted (never re-uploaded)
-tools/               validators, impact engine, build
+tools/               validators, impact engine, build, Neo4j export, dashboard renderer
+bloom/               Bloom perspective + Cypher cheat-sheet (see docs/graph.md)
+dashboard/           dashboard page template + its artifact URL
 docs/                workflow.md, record-templates.md, project-instructions.md
 tests/               end-to-end test on a synthetic company
-build/               generated, git-ignored: factor_ontology.duckdb, dashboard_data.json
+build/               generated, git-ignored: factor_ontology.duckdb, graph.json, dashboard_data.json, dashboard.html
 ```
 
 ## Impact model (summary)
@@ -42,6 +45,8 @@ python3 tools/validate_instances.py     # all data vs ontology and factor rules
 python3 tools/build.py                  # validate, write aggregate_impact.json files, build DuckDB + dashboard data
 python3 tools/build.py --check          # same checks, writes nothing
 python3 tests/test_pipeline.py          # end-to-end test with hand-checked maths
+python3 tools/dashboard.py              # render build/dashboard.html (published as a private artifact)
+python3 tools/export_neo4j.py --dry-run # what would load into Neo4j (CI does the real export on merge)
 ```
 
 Query example (DuckDB):
@@ -52,6 +57,11 @@ SELECT entity_id, ebitda_elasticity, computed_ebitda_impact_pct
 FROM exposure WHERE factor_id = 'inr_per_usd' AND quarter = 'FY27Q3'
 ORDER BY computed_ebitda_impact_pct;
 ```
+
+## Graph and dashboard
+
+- Neo4j (AuraDB) is refreshed from `main` on every merge by `.github/workflows/neo4j-sync.yml`; explore it with Bloom using `bloom/perspective.json`. See `docs/graph.md`.
+- The dashboard is a private claude.ai artifact (URL in `dashboard/artifact.json`), republished after each merged data PR.
 
 ## Process
 
